@@ -112,6 +112,14 @@
     color: #ffffff !important;
   }
 
+  /* 授權鎖定遮罩狀態切換 */
+  #trialLockOverlay {
+    display: none;
+  }
+  #trialLockOverlay.show {
+    display: flex !important;
+  }
+
   @media print {
     body * { visibility: hidden; }
     #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
@@ -725,7 +733,7 @@
 
         <div class="bg-[#0d1424] rounded-2xl border border-slate-700/70 p-3 flex items-center justify-between gap-2">
           <div>
-            <div class="text-xs font-black text-slate-200">📱 目前程式版本：<span id="appVersionBadge" class="text-amber-400 mono">v1.0.17</span></div>
+            <div class="text-xs font-black text-slate-200">📱 目前程式版本：<span id="appVersionBadge" class="text-amber-400 mono">v1.0.18</span></div>
             <div id="updateCheckSubtext" class="text-[11px] text-slate-400 mt-0.5">開啟時自動檢查雲端最新版本</div>
           </div>
           <button type="button" onclick="checkAppUpdate(true)" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black whitespace-nowrap shrink-0 shadow active:scale-95">
@@ -740,7 +748,7 @@
   <div id="updateAvailableModal" class="hidden fixed inset-0 z-[75] bg-black/80 flex items-center justify-center p-4">
     <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-sm p-4 shadow-2xl border border-amber-400/60 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
-        <h3 class="font-black text-base text-amber-400">🎉 發現新版本 <span id="newVersionTag" class="mono">v1.0.17</span></h3>
+        <h3 class="font-black text-base text-amber-400">🎉 發現新版本 <span id="newVersionTag" class="mono">v1.0.18</span></h3>
         <button type="button" onclick="closeModal('updateAvailableModal')" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
       </div>
       <div class="bg-[#0d1424] rounded-2xl p-3 border border-slate-700/70 space-y-1.5 text-xs">
@@ -810,12 +818,41 @@
     </div>
   </div>
 
+  <!-- 14 天試用與授權開通視窗 -->
+  <div id="trialLockOverlay" class="fixed inset-0 z-[95] bg-black/85 items-center justify-center p-4">
+    <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-amber-400/60 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700/80 pb-2.5">
+        <h3 class="font-black text-base text-amber-400">🔐 計程助手・正式版授權</h3>
+        <button type="button" id="btnCloseTrialModal" onclick="closeTrialOverlay()" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        本軟體提供 <strong class="text-amber-400">14 天全功能免費試用</strong>。試用期滿後，請將下方「專屬設備碼」傳送給管理員取得授權開通碼。
+      </p>
+      <div class="bg-[#0d1424] rounded-2xl p-3 border border-slate-700 flex items-center justify-between gap-2">
+        <div>
+          <div class="text-[11px] text-slate-400 font-bold">📱 您的專屬設備碼</div>
+          <div id="lockDeviceIdText" class="mono text-base font-black text-sky-400 mt-0.5">TX-0000-0000</div>
+        </div>
+        <button type="button" onclick="copyDeviceIdForAdmin()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black shrink-0 active:scale-95">
+          複製設備碼
+        </button>
+      </div>
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold text-slate-300">🔑 請輸入 8 碼授權開通碼</label>
+        <input type="text" id="licenseKeyInput" onkeydown="if(event.key==='Enter'){event.preventDefault();submitLicenseUnlock();}" placeholder="例如：A1B2-C3D4" class="mono w-full text-center text-lg font-black uppercase py-2.5 px-3 rounded-xl bg-[#0d1424] border border-amber-400/60 text-amber-300 focus:outline-none">
+      </div>
+      <button type="button" id="btnSubmitLicenseUnlock" onclick="submitLicenseUnlock()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-base font-black shadow-lg active:scale-[0.98] cursor-pointer">
+        ✅ 立即驗證並開通
+      </button>
+    </div>
+  </div>
+
   <!-- 浮動提示訊息 -->
   <div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] bg-slate-900/95 border border-amber-400/50 text-amber-300 text-xs font-bold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap"></div>
 
 <script>
   const APP_KEY = 'taximeter_dark_cockpit_v1';
-  const APP_VERSION = '1.0.17';
+  const APP_VERSION = '1.0.18';
   const UPDATE_MANIFEST_URL = 'https://gist.githubusercontent.com/kuokueifang-ship-it/6b92ed0073d93aa7cb1c58907482b7b8/raw/version.json';
   const SHARED_POIS_URL = 'https://gist.githubusercontent.com/kuokueifang-ship-it/6b92ed0073d93aa7cb1c58907482b7b8/raw/shared_pois.json';
   const DEFAULT_UPDATE_URL = 'https://reurl.cc/aEQ6Zl';
@@ -1432,7 +1469,6 @@
     const candidates = [];
     const seenKeys = new Set();
 
-    // 決定距離排序基準點：優先使用目前 GPS，其次使用上車起點座標或上車起點文字反查座標
     let refPoint = lastSmoothPoint
       ? { lat: lastSmoothPoint.lat, lon: lastSmoothPoint.lon }
       : (boundStartGpsCoords ? { lat: boundStartGpsCoords.lat, lon: boundStartGpsCoords.lon } : null);
@@ -1459,7 +1495,6 @@
           c._sortWeight = c._distMeters;
         } else {
           c._distMeters = null;
-          // 尚未取得座標時，依同縣市／同行政區給予優先排序權重（不當作實際公里數顯示）
           const fullText = `${c.title || ''} ${c.addr || ''}`;
           if (localDistPrefix && fullText.includes(localDistPrefix.replace(/區$/, ''))) {
             c._sortWeight = 9000001;
@@ -1613,11 +1648,9 @@
       }
     });
 
-    // 依照距離基準點（目前位置或上車起點）由近到遠嚴格排列
     sortCandidatesByProximity(candidates);
 
     if (refPoint) {
-      // 若有「車隊共享 / 已記憶 / 常用點」尚未取得座標，背景靜默反查座標後自動重排（不卡住畫面）
       const unlocatedLocals = candidates.filter(c =>
         c.source !== 'online' &&
         (typeof c.lat !== 'number' || typeof c.lon !== 'number' || isNaN(c.lat) || isNaN(c.lon)) &&
@@ -1992,7 +2025,7 @@
   }
 
   function startTrip() {
-    if (typeof window._vAuthCore === 'function' && !window._vAuthCore()) {
+    if (typeof window._vAuthCore !== 'function' || !window._vAuthCore()) {
       const ov = document.getElementById('trialLockOverlay');
       if (ov) ov.classList.add('show');
       return;
@@ -2102,7 +2135,7 @@
     return baseRoadLabel;
   }
 
-  async function checkGeoRoad(lat, lon) {
+ async function checkGeoRoad(lat, lon) {
     const now = Date.now();
     if (now - lastRoadQueryTs < 5000) return;
     lastRoadQueryTs = now;
@@ -2121,8 +2154,9 @@
       const roadStr = `${a.road || ''} ${a.ref || ''} ${data.name || ''}`;
       const isHwyKeyword = /(國道[一二三四五六八十1234568]|國[135](?!\d)|中山高速公路|福爾摩沙高速公路|蔣渭水高速公路|五楊高架|汐五高架|Freeway)/i.test(roadStr);
       const isLocalElevated = /(市民大道|建國高架|新生高架|環河快速|水源快速|台61|台62|台64|台65|台66|台68|台72|台74|台76|台78|台82|台84|台86|台88)/i.test(roadStr);
+      const isClearLocalStreet = /(路|街|巷|弄|大道|段)/.test(a.road || '');
 
-      if (isHwyKeyword && !isLocalElevated && currentSpeedKmh >= 50) {
+      if (isHwyKeyword && !isLocalElevated && currentSpeedKmh >= 45) {
         freewayConfirmStreak++;
         nonFreewayStreak = 0;
         if (freewayConfirmStreak >= 2) {
@@ -2131,10 +2165,11 @@
       } else {
         freewayConfirmStreak = 0;
         nonFreewayStreak++;
-        if (nonFreewayStreak >= 2 || currentSpeedKmh < 40) {
+        if (isClearLocalStreet || nonFreewayStreak >= 2 || currentSpeedKmh < 40) {
           isOnTollFreeway135 = false;
         }
       }
+      syncAutoRoadStateNow();
     } catch (e) {}
   }
 
@@ -3069,7 +3104,6 @@
       return { lat: exactKnown.lat, lon: exactKnown.lon, label: raw };
     }
 
-    // 內建北大特區（樹林/三峽交界）與三鶯土樹主要道路座標庫（免受免費圖資跨區標記錯誤或限流影響）
     const localRoadPresets = [
       { keys: ['學林路'], lat: 24.9468, lon: 121.3802 },
       { keys: ['學勤路'], lat: 24.9442, lon: 121.3788 },
@@ -3173,7 +3207,7 @@
     const roadCoreMatch = strippedLaneHouse.match(/([\u4e00-\u9fa5]{2,6}(?:路|街|大道)(?:[一二三四五六七八九十\d]+段)?)/);
     const roadCoreName = roadCoreMatch ? roadCoreMatch[1] : '';
     const viewbox = `${(biasLon - 0.12).toFixed(4)},${(biasLat + 0.12).toFixed(4)},${(biasLon + 0.12).toFixed(4)},${(biasLat - 0.12).toFixed(4)}`;
-    // 1. 精準門牌＋路名：全台通用（含完整地址、無行政區「縣市+路名」跨區比對，嚴格要求回傳包含原路名）
+
     const cityMatch = noDashHouse.match(/^((?:台|臺)[\u4e00-\u9fa5]{1,2}[市縣]|[\u4e00-\u9fa5]{2,3}[市縣])/);
     const cityOnly = cityMatch ? cityMatch[1] : '';
     const cityPlusRoad = (cityOnly && roadCoreName) ? `${cityOnly}${roadCoreName}` : '';
@@ -3238,7 +3272,6 @@
       })()
     ]);
 
-    // 全台通用交界過濾：若有本區精準路段則限 800 公尺內比對；若本區無該路名建檔（跨區交界），則從同縣市同名道路中取離起點最近者
     const directMatches = allMatches.filter(m => !m.isAdj);
     const validAdjMatches = allMatches.filter(m => {
       if (!m.isAdj) return false;
@@ -3298,7 +3331,7 @@
   }
 
   async function estimateFare() {
-    if (typeof window._vAuthCore === 'function' && !window._vAuthCore()) {
+    if (typeof window._vAuthCore !== 'function' || !window._vAuthCore()) {
       const ov = document.getElementById('trialLockOverlay');
       if (ov) ov.classList.add('show');
       return;
@@ -3462,6 +3495,11 @@
   }
 
   async function openExternalNavigation(alsoStartMeter) {
+    if (typeof window._vAuthCore !== 'function' || !window._vAuthCore()) {
+      const ov = document.getElementById('trialLockOverlay');
+      if (ov) ov.classList.add('show');
+      return;
+    }
     hideAllPoiSuggestBoxes();
     const startVal = document.getElementById('inputStartAddr').value.trim();
     const endVal = document.getElementById('inputEndAddr').value.trim();
@@ -3813,88 +3851,380 @@
       if (subEl) subEl.textContent = `已同步 ${sharedItems.length} 筆車隊共享地標`;
       if (isManual) toast(`✅ 已同步 ${sharedItems.length} 筆車隊共享地標`);
     } catch (e) {
-      if (subEl) subEl.textContent = '目前無法連線雲端地標庫';
-      if (isManual) toast('同步失敗，請確認網路連線');
-    }
-  }
-
-  let latestUpdateDownloadUrl = DEFAULT_UPDATE_URL;
-  async function checkAppUpdate(isManual = false) {
-    const subEl = document.getElementById('updateCheckSubtext');
-    try {
-      const res = await fetch(`${UPDATE_MANIFEST_URL}?_t=${Date.now()}`);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      const remoteVer = String(data.version || '').replace(/^v/i, '').trim();
-      const notes = String(data.notes || '優化系統穩定性與操作體驗').trim();
-      const dlUrl = String(data.url || DEFAULT_UPDATE_URL).trim();
-
-      if (remoteVer && compareSemver(remoteVer, APP_VERSION) > 0) {
-        latestUpdateDownloadUrl = dlUrl;
-        const tagEl = document.getElementById('newVersionTag');
-        const notesEl = document.getElementById('newVersionNotes');
-        const dlBtn = document.getElementById('newVersionDownloadBtn');
-        if (tagEl) tagEl.textContent = 'v' + remoteVer;
-        if (notesEl) notesEl.textContent = notes;
-        if (dlBtn) dlBtn.href = dlUrl;
-        if (subEl) subEl.textContent = `發現新版本 v${remoteVer}（點擊立即更新）`;
-        document.getElementById('updateAvailableModal').classList.remove('hidden');
-      } else {
-        if (subEl) subEl.textContent = `目前已是最新版本 v${APP_VERSION}`;
-        if (isManual) toast(`✅ 目前已是最新版本 v${APP_VERSION}`);
-      }
-    } catch (e) {
-      if (isManual) toast('無法檢查更新，請確認網路連線');
+      if (subEl) subEl.textContent = '目前無法連線雲端地標庫，將使用本機快取';
+      if (isManual) toast('雲端地標同步失敗，請稍後再試');
     }
   }
 
   function handleNativeUpdateClick(e) {
-    const url = latestUpdateDownloadUrl || DEFAULT_UPDATE_URL;
-    if (window.AndroidApp && typeof window.AndroidApp.downloadAndInstallApk === 'function') {
+    const btn = document.getElementById('newVersionDownloadBtn');
+    const url = (btn && btn.getAttribute('href')) || DEFAULT_UPDATE_URL;
+    if (!url || url === '#') return true;
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    if (isAndroid && /^https?:\/\//i.test(url)) {
       e.preventDefault();
-      window.AndroidApp.downloadAndInstallApk(url);
-      toast('正在背景下載新版 APK，完成後將自動開啟安裝...');
+      const noScheme = url.replace(/^https?:\/\//i, '');
+      const scheme = url.startsWith('https://') ? 'https' : 'http';
+      const chromeIntent = `intent://${noScheme}#Intent;scheme=${scheme};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end`;
+      const a = document.createElement('a');
+      a.href = chromeIntent;
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => {
+        try { window.open(url, '_blank'); } catch (err) {}
+      }, 650);
       return false;
     }
     return true;
   }
 
+  async function checkAppUpdate(isManual = false) {
+    const subEl = document.getElementById('updateCheckSubtext');
+    if (subEl) subEl.textContent = '正在連線雲端檢查版本...';
+    if (!UPDATE_MANIFEST_URL) {
+      if (subEl) subEl.textContent = '尚未設定雲端更新清單網址';
+      if (isManual) toast('尚未設定雲端更新清單網址');
+      return;
+    }
+    try {
+      const sep = UPDATE_MANIFEST_URL.includes('?') ? '&' : '?';
+      const res = await fetch(`${UPDATE_MANIFEST_URL}${sep}_t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const manifest = await res.json();
+      const latestVer = String(manifest.version || '').trim();
+      const downloadUrl = String(manifest.downloadUrl || manifest.url || DEFAULT_UPDATE_URL).trim();
+      const releaseNotes = String(manifest.notes || '1. 優化 GPS 跳錶與路線規劃精準度\n2. 提升系統整體穩定性').trim();
+
+      if (latestVer && compareSemver(latestVer, APP_VERSION) > 0) {
+        if (subEl) subEl.textContent = `發現新版本 v${latestVer}（可點擊更新）`;
+        document.getElementById('newVersionTag').textContent = `v${latestVer}`;
+        document.getElementById('newVersionNotes').textContent = releaseNotes;
+        const dlBtn = document.getElementById('newVersionDownloadBtn');
+        dlBtn.href = downloadUrl || DEFAULT_UPDATE_URL;
+        document.getElementById('updateAvailableModal').classList.remove('hidden');
+      } else {
+        if (subEl) subEl.textContent = `目前已是最新版本 (v${APP_VERSION})`;
+        if (isManual) toast(`✅ 目前已是最新版本 v${APP_VERSION}`);
+      }
+    } catch (err) {
+      if (subEl) subEl.textContent = '無法連線檢查更新（離線中）';
+      if (isManual) toast('無法連線檢查更新，請確認網路連線');
+    }
+  }
+
+  function applyAutoRoadStatusText() {
+    const m = appState.meter;
+    const statusTextEl = document.getElementById('autoRoadStatusText');
+    if (!statusTextEl) return;
+    if (!m.autoRoad) {
+      statusTextEl.textContent = m.roadMode === 'highway' ? '已手動鎖定：高速公路' : '已手動鎖定：一般道路';
+      statusTextEl.className = 'text-[11px] font-black text-amber-400 truncate text-right';
+    } else if (m.manualLockUntil && Date.now() < m.manualLockUntil) {
+      const remMin = Math.max(1, Math.ceil((m.manualLockUntil - Date.now()) / 60000));
+      statusTextEl.textContent = `手動鎖定中（剩約 ${remMin} 分恢復自動）`;
+      statusTextEl.className = 'text-[11px] font-bold text-amber-400 truncate text-right';
+    } else if (isOnTollFreeway135) {
+      statusTextEl.textContent = `已偵測：${detectedRoadName || '國道 1/3/5 號'}`;
+      statusTextEl.className = 'text-[11px] font-black text-sky-400 truncate text-right';
+    } else {
+      statusTextEl.textContent = detectedRoadName ? `目前：${detectedRoadName}` : '自動偵測國道 1/3/5 號';
+      statusTextEl.className = 'text-[11px] font-bold text-slate-400 truncate text-right';
+    }
+  }
+
+  function syncAutoRoadStateNow() {
+    const m = appState.meter;
+    if (!m.autoRoad) {
+      applyAutoRoadStatusText();
+      return;
+    }
+    if (Date.now() < (m.manualLockUntil || 0)) {
+      applyAutoRoadStatusText();
+      return;
+    }
+    if (isOnTollFreeway135) {
+      if (m.roadMode !== 'highway') {
+        m.roadMode = 'highway';
+        playMeterSound('road');
+        refreshUI();
+        toast('🚄 自動偵測進入國道 1/3/5 號，開始計算 eTag 通行費');
+      }
+    } else if (m.roadMode !== 'local') {
+      m.roadMode = 'local';
+      playMeterSound('road');
+      refreshUI();
+      toast('🛣️ 自動切換回一般道路');
+    }
+    applyAutoRoadStatusText();
+  }
+
+  let lowSpeedFreewaySeconds = 0;
+
   function startMeterHeartbeat() {
     setInterval(() => {
       const m = appState.meter;
-      if (m.running && !m.paused) {
-        m.tripSeconds = (m.tripSeconds || 0) + 1;
-        if (currentSpeedKmh < 5) {
-          m.waitSeconds = (m.waitSeconds || 0) + 1;
+
+      if (m.autoRoad && m.roadMode === 'highway') {
+        if (currentSpeedKmh < 25) {
+          lowSpeedFreewaySeconds++;
+          if (lowSpeedFreewaySeconds >= 15) {
+            isOnTollFreeway135 = false;
+            nonFreewayStreak = 2;
+            freewayConfirmStreak = 0;
+            lowSpeedFreewaySeconds = 0;
+            syncAutoRoadStateNow();
+            refreshUI();
+          }
+        } else {
+          lowSpeedFreewaySeconds = 0;
         }
-        if (m.autoRoad) {
-          const targetMode = isOnTollFreeway135 ? 'highway' : 'local';
-          if (m.roadMode !== targetMode) {
-            m.roadMode = targetMode;
-            playMeterSound('road');
+      } else {
+        lowSpeedFreewaySeconds = 0;
+      }
+
+      if (!m.running || m.paused) return;
+
+      m.tripSeconds += 1;
+      if (currentSpeedKmh < 5) {
+        m.waitSeconds += 1;
+      }
+
+      if (m.tripSeconds % 5 === 0) saveAppState();
+      refreshUI();
+      runDynamicRouteRecalc();
+    }, 1000);
+  }
+
+  // ==========================================
+  // 14 天試用與設備授權保護模組（核心驗證聯動・相容原版產生器）
+  // ==========================================
+  const TRIAL_DAYS = 14;
+  const _k = [104, 118, 116, 104, 124, 108, 103, 98, 114, 101, 47, 51, 49, 51, 48, 55, 56, 51, 49];
+  const _m = [35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 34, 34, 34, 34, 34, 34, 34, 34, 34];
+  const AUTH_STORE_KEY = 'taximeter_license_guard_v1';
+  const LEGACY_AUTH_KEYS = ['taximeter_pro_unlock_v1', 'taximeter_unlock_state_v1', 'tx_meter_license_v1'];
+  let memoryAuthState = null;
+
+  function getAuthSecretSalt() {
+    let s = '';
+    for (let i = 0; i < _k.length; i++) s += String.fromCharCode(_k[i] ^ _m[i]);
+    return s;
+  }
+
+  function readAuthStorage() {
+    if (memoryAuthState && memoryAuthState.deviceId) return memoryAuthState;
+    try {
+      const raw = localStorage.getItem(AUTH_STORE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.deviceId) {
+          memoryAuthState = parsed;
+          return memoryAuthState;
+        }
+      }
+      for (const oldKey of LEGACY_AUTH_KEYS) {
+        const oldRaw = localStorage.getItem(oldKey);
+        if (oldRaw) {
+          const oldObj = JSON.parse(oldRaw);
+          if (oldObj && (oldObj.deviceId || oldObj.code || oldObj.devId)) {
+            memoryAuthState = {
+              deviceId: oldObj.deviceId || oldObj.code || oldObj.devId,
+              firstSeen: oldObj.firstSeen || oldObj.installTime || Date.now(),
+              licenseKey: oldObj.licenseKey || oldObj.unlockCode || ''
+            };
+            writeAuthStorage(memoryAuthState);
+            return memoryAuthState;
           }
         }
-        if (m.tripSeconds % 5 === 0) {
-          saveAppState();
-        }
-        refreshUI();
-        runDynamicRouteRecalc();
       }
-    }, 1000);
+    } catch (e) {}
+    return null;
+  }
+
+  function writeAuthStorage(data) {
+    memoryAuthState = { ...data };
+    try {
+      localStorage.setItem(AUTH_STORE_KEY, JSON.stringify(memoryAuthState));
+    } catch (e) {}
+  }
+
+  function getOrCreateDeviceId() {
+    let data = readAuthStorage();
+    if (!data || !data.deviceId) {
+      const domDev = (document.getElementById('lockDeviceIdText')?.textContent || '').trim();
+      if (domDev && domDev !== 'TX-0000-0000') {
+        data = { deviceId: domDev, firstSeen: Date.now() };
+      } else {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code6 = '';
+        for (let i = 0; i < 6; i++) code6 += chars.charAt(Math.floor(Math.random() * chars.length));
+        data = { deviceId: code6, firstSeen: Date.now() };
+      }
+      writeAuthStorage(data);
+    }
+    if (!data.firstSeen) {
+      data.firstSeen = Date.now();
+      writeAuthStorage(data);
+    }
+    return data;
+  }
+
+  function computeExpectedLicenseKey(deviceId) {
+    const cid = String(deviceId || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!cid) return '';
+    const src = cid + '::' + getAuthSecretSalt();
+    let a = 0x811c9dc5, b = 0x1b873593;
+    for (let i = 0; i < src.length; i++) {
+      const ch = src.charCodeAt(i);
+      a ^= ch;
+      a = Math.imul(a, 0x01000193);
+      b ^= ch + i;
+      b = Math.imul(b, 0x85ebca6b);
+    }
+    const p1 = (a >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(-4);
+    const p2 = (b >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(-4);
+    return p1 + '-' + p2;
+  }
+
+  function normalizeKeyInput(raw) {
+    return String(raw || '')
+      .replace(/[！-～]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+      .replace(/[\s\u3000\-－—_]/g, '')
+      .toUpperCase();
+  }
+
+  function getLicenseStatus() {
+    const data = getOrCreateDeviceId();
+    const expectedNorm = normalizeKeyInput(computeExpectedLicenseKey(data.deviceId));
+    const savedNorm = normalizeKeyInput(data.licenseKey || '');
+    const unlocked = savedNorm.length === 8 && savedNorm === expectedNorm;
+    const elapsedDays = (Date.now() - Number(data.firstSeen)) / (1000 * 60 * 60 * 24);
+    const remainDays = Math.max(0, Math.ceil(TRIAL_DAYS - elapsedDays));
+    return {
+      deviceId: data.deviceId,
+      unlocked,
+      remainDays,
+      expired: !unlocked && remainDays <= 0
+    };
+  }
+
+  // 核心執行授權守衛：startTrip / estimateFare / openExternalNavigation 皆必須通過此驗證
+  window._vAuthCore = function () {
+    const st = getLicenseStatus();
+    if (st.unlocked || !st.expired) return true;
+    const ov = document.getElementById('trialLockOverlay');
+    if (ov) {
+      ov.classList.remove('hidden');
+      ov.classList.add('show');
+    }
+    return false;
+  };
+
+  function closeTrialOverlay() {
+    const st = getLicenseStatus();
+    if (st.expired) {
+      toast('🔒 14 天試用已到期，請先輸入授權開通碼');
+      return;
+    }
+    const ov = document.getElementById('trialLockOverlay');
+    if (ov) {
+      ov.classList.remove('show');
+      ov.style.display = 'none';
+    }
+  }
+
+  function submitLicenseUnlock() {
+    const inp = document.getElementById('licenseKeyInput');
+    if (!inp) return;
+    const rawCode = inp.value;
+    const normCode = normalizeKeyInput(rawCode);
+    if (!normCode) {
+      toast('⚠️ 請先輸入 8 碼授權開通碼');
+      inp.focus();
+      return;
+    }
+    const data = getOrCreateDeviceId();
+    const domDev = (document.getElementById('lockDeviceIdText')?.textContent || '').trim().toUpperCase();
+    const targetDevId = (domDev && domDev !== 'TX-0000-0000') ? domDev : data.deviceId;
+    const expectedFormatted = computeExpectedLicenseKey(targetDevId);
+    const expectedNorm = normalizeKeyInput(expectedFormatted);
+    if (normCode === expectedNorm) {
+      data.deviceId = targetDevId;
+      data.licenseKey = expectedFormatted;
+      writeAuthStorage(data);
+      const ov = document.getElementById('trialLockOverlay');
+      if (ov) {
+        ov.classList.remove('show');
+        ov.style.setProperty('display', 'none', 'important');
+      }
+      const closeBtn = document.getElementById('btnCloseTrialModal');
+      if (closeBtn) closeBtn.classList.remove('hidden');
+      toast('🎉 授權驗證成功！已開通永久正式版');
+    } else {
+      toast(`❌ 授權碼不符（設備碼：${targetDevId}，輸入：${normCode}）`);
+    }
+  }
+
+  function copyDeviceIdForAdmin() {
+    const st = getLicenseStatus();
+    const ta = document.createElement('textarea');
+    ta.value = st.deviceId;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      toast(`已複製設備碼：${st.deviceId}`);
+    } catch (e) {
+      toast(`您的設備碼：${st.deviceId}`);
+    }
+    document.body.removeChild(ta);
+  }
+
+  function initTrialGuard() {
+    const st = getLicenseStatus();
+    const devEl = document.getElementById('lockDeviceIdText');
+    const closeBtn = document.getElementById('btnCloseTrialModal');
+    const ov = document.getElementById('trialLockOverlay');
+    if (devEl) devEl.textContent = st.deviceId;
+    if (closeBtn) closeBtn.classList.toggle('hidden', st.expired);
+    if (ov) {
+      if (st.expired) {
+        ov.style.removeProperty('display');
+        ov.classList.add('show');
+      } else {
+        ov.classList.remove('show');
+        ov.style.setProperty('display', 'none', 'important');
+      }
+    }
   }
 
   window.addEventListener('DOMContentLoaded', () => {
     loadAppState();
+    const verBadge = document.getElementById('appVersionBadge');
+    if (verBadge) verBadge.textContent = `v${APP_VERSION}`;
     renderLandmarkChips();
     applyAddressTipCollapseUI();
+    restoreRouteDraftFromStorage();
+    initTrialGuard();
     refreshUI();
     initGPS();
     startMeterHeartbeat();
-    promptResumeInterruptedTrip();
-    setTimeout(() => {
+    syncSharedPoisFromCloud(false);
+    checkAppUpdate(false);
+    setTimeout(promptResumeInterruptedTrip, 350);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      syncRouteDraftToStorage();
+    } else if (document.visibilityState === 'visible') {
+      initTrialGuard();
       syncSharedPoisFromCloud(false);
-      checkAppUpdate(false);
-    }, 3200);
+    }
   });
 </script>
 </body>
