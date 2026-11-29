@@ -733,7 +733,7 @@
 
         <div class="bg-[#0d1424] rounded-2xl border border-slate-700/70 p-3 flex items-center justify-between gap-2">
           <div>
-            <div class="text-xs font-black text-slate-200">📱 目前程式版本：<span id="appVersionBadge" class="text-amber-400 mono">v1.0.18</span></div>
+            <div class="text-xs font-black text-slate-200">📱 目前程式版本：<span id="appVersionBadge" class="text-amber-400 mono">v1.0.19</span></div>
             <div id="updateCheckSubtext" class="text-[11px] text-slate-400 mt-0.5">開啟時自動檢查雲端最新版本</div>
           </div>
           <button type="button" onclick="checkAppUpdate(true)" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black whitespace-nowrap shrink-0 shadow active:scale-95">
@@ -748,7 +748,7 @@
   <div id="updateAvailableModal" class="hidden fixed inset-0 z-[75] bg-black/80 flex items-center justify-center p-4">
     <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-sm p-4 shadow-2xl border border-amber-400/60 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
-        <h3 class="font-black text-base text-amber-400">🎉 發現新版本 <span id="newVersionTag" class="mono">v1.0.18</span></h3>
+        <h3 class="font-black text-base text-amber-400">🎉 發現新版本 <span id="newVersionTag" class="mono">v1.0.19</span></h3>
         <button type="button" onclick="closeModal('updateAvailableModal')" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
       </div>
       <div class="bg-[#0d1424] rounded-2xl p-3 border border-slate-700/70 space-y-1.5 text-xs">
@@ -852,7 +852,7 @@
 
 <script>
   const APP_KEY = 'taximeter_dark_cockpit_v1';
-  const APP_VERSION = '1.0.18';
+  const APP_VERSION = '1.0.19';
   const UPDATE_MANIFEST_URL = 'https://gist.githubusercontent.com/kuokueifang-ship-it/6b92ed0073d93aa7cb1c58907482b7b8/raw/version.json';
   const SHARED_POIS_URL = 'https://gist.githubusercontent.com/kuokueifang-ship-it/6b92ed0073d93aa7cb1c58907482b7b8/raw/shared_pois.json';
   const DEFAULT_UPDATE_URL = 'https://reurl.cc/aEQ6Zl';
@@ -2135,7 +2135,7 @@
     return baseRoadLabel;
   }
 
- async function checkGeoRoad(lat, lon) {
+  async function checkGeoRoad(lat, lon) {
     const now = Date.now();
     if (now - lastRoadQueryTs < 5000) return;
     lastRoadQueryTs = now;
@@ -2404,10 +2404,25 @@
   }
 
   let rawBtPayload = '';
+  let currentReceiptData = null;
+
   function openReceiptModal(rec) {
     const s = appState.settings;
     const upTime = rec.startTime || rec.time;
     const downTime = rec.time;
+    currentReceiptData = {
+      fleet: s.fleet || '計程助手車隊',
+      plate: s.plate || 'TDX-8888',
+      upTime,
+      downTime,
+      start: rec.start || '',
+      end: rec.end || '',
+      distKm: Number(rec.distKm || 0).toFixed(2),
+      meterFare: Number(rec.meterFare || 0),
+      tollFee: Number(rec.tollFee || 0),
+      finalFare: Number(rec.finalFare || 0),
+      driver: s.driver || ''
+    };
     document.getElementById('receiptPrintArea').innerHTML = `
       <div style="text-align:center; font-weight:900; font-size:14px;">${esc(s.fleet)}</div>
       <div style="text-align:center; font-size:11px; margin-bottom:4px;">乘車收據明細</div>
@@ -2437,8 +2452,180 @@
     document.getElementById('receiptModal').classList.remove('hidden');
   }
 
+  function buildReceiptEscPosBase64(d) {
+    const width = 384;
+    const padX = 12;
+    const maxTextW = width - padX * 2;
+
+    const measureCtx = document.createElement('canvas').getContext('2d');
+    const wrapText = (text, fontStr) => {
+      measureCtx.font = fontStr;
+      const lines = [];
+      String(text || '').split('\n').forEach(para => {
+        if (!para) {
+          lines.push('');
+          return;
+        }
+        let cur = '';
+        for (const ch of para) {
+          const test = cur + ch;
+          if (measureCtx.measureText(test).width > maxTextW && cur) {
+            lines.push(cur);
+            cur = ch;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+      });
+      return lines;
+    };
+
+    const titleFont = '900 28px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    const subTitleFont = '700 20px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    const bodyFont = '700 21px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    const totalFont = '900 26px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    const footFont = '700 18px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+
+    const startLines = wrapText(`起點：${d.start}`, bodyFont);
+    const endLines = wrapText(`終點：${d.end}`, bodyFont);
+    const footerLines = [
+      ...(d.driver ? wrapText(d.driver, footFont) : []),
+      ...wrapText('謝謝搭乘，祝您旅途愉快！', footFont)
+    ];
+
+    let estHeight = 20;
+    estHeight += 34 + 26 + 22;
+    estHeight += 27 + 27 + 27;
+    estHeight += startLines.length * 27 + endLines.length * 27 + 28 + 22;
+    estHeight += 27 + (d.tollFee > 0 ? 27 : 0) + 34 + 22;
+    estHeight += footerLines.length * 25 + 48;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = estHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#000000';
+    ctx.textBaseline = 'top';
+
+    let y = 14;
+    const drawCenter = (txt, font, lh) => {
+      ctx.font = font;
+      ctx.textAlign = 'center';
+      ctx.fillText(txt, width / 2, y);
+      y += lh;
+    };
+    const drawRow = (left, right, font, lh) => {
+      ctx.font = font;
+      ctx.textAlign = 'left';
+      ctx.fillText(left, padX, y);
+      if (right !== undefined && right !== null) {
+        ctx.textAlign = 'right';
+        ctx.fillText(String(right), width - padX, y);
+      }
+      y += lh;
+    };
+    const drawDash = () => {
+      ctx.font = '700 18px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('--------------------------------', width / 2, y);
+      y += 22;
+    };
+
+    drawCenter(d.fleet, titleFont, 34);
+    drawCenter('乘車收據明細', subTitleFont, 26);
+    drawDash();
+
+    drawRow('車號：', d.plate, bodyFont, 27);
+    drawRow('上車：', d.upTime, bodyFont, 27);
+    drawRow('下車：', d.downTime, bodyFont, 27);
+
+    ctx.font = bodyFont;
+    ctx.textAlign = 'left';
+    startLines.forEach(line => {
+      ctx.fillText(line, padX, y);
+      y += 27;
+    });
+    endLines.forEach(line => {
+      ctx.fillText(line, padX, y);
+      y += 27;
+    });
+    drawRow('里程：', `${d.distKm} km`, bodyFont, 28);
+    drawDash();
+
+    drawRow('跳錶車資：', `$${d.meterFare}`, bodyFont, 27);
+    if (d.tollFee > 0) {
+      drawRow('國道通行費：', `$${d.tollFee}`, bodyFont, 27);
+    }
+    drawRow('實收車資：', `NT$ ${d.finalFare}`, totalFont, 34);
+    drawDash();
+
+    footerLines.forEach(line => {
+      drawCenter(line, footFont, 25);
+    });
+
+    const finalH = Math.min(estHeight, y + 28);
+    const imgData = ctx.getImageData(0, 0, width, finalH);
+    const px = imgData.data;
+
+    // 轉換為熱感應印表機硬體原生 ESC/POS 光柵點陣指令 (GS v 0: 1D 76 30 00 xL xH yL yH [bitmap])
+    const bytesPerRow = width / 8; // 48 bytes (384 dots)
+    const xL = bytesPerRow & 0xff;
+    const xH = (bytesPerRow >> 8) & 0xff;
+    const yL = finalH & 0xff;
+    const yH = (finalH >> 8) & 0xff;
+
+    const header = [0x1b, 0x40, 0x1d, 0x76, 0x30, 0x00, xL, xH, yL, yH];
+    const footer = [0x1b, 0x64, 0x04]; // 列印完自動走紙 4 行方便撕紙
+    const totalLen = header.length + bytesPerRow * finalH + footer.length;
+    const out = new Uint8Array(totalLen);
+
+    let offset = 0;
+    for (let i = 0; i < header.length; i++) out[offset++] = header[i];
+
+    for (let row = 0; row < finalH; row++) {
+      for (let bx = 0; bx < bytesPerRow; bx++) {
+        let byteVal = 0;
+        for (let bit = 0; bit < 8; bit++) {
+          const x = bx * 8 + bit;
+          const idx = (row * width + x) * 4;
+          const lum = 0.299 * px[idx] + 0.587 * px[idx + 1] + 0.114 * px[idx + 2];
+          if (lum < 165) {
+            byteVal |= (1 << (7 - bit));
+          }
+        }
+        out[offset++] = byteVal;
+      }
+    }
+
+    for (let i = 0; i < footer.length; i++) out[offset++] = footer[i];
+
+    let binary = '';
+    const chunkSize = 8192;
+    for (let i = 0; i < out.length; i += chunkSize) {
+      binary += String.fromCharCode.apply(null, out.subarray(i, i + chunkSize));
+    }
+    return btoa(binary);
+  }
+
   function printRawBT() {
+    try {
+      if (currentReceiptData) {
+        const escPosB64 = buildReceiptEscPosBase64(currentReceiptData);
+        const rawbtUri = `rawbt:base64,${escPosB64}`;
+        const a = document.createElement('a');
+        a.href = rawbtUri;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        toast('已送出中文收據點陣圖至 RawBT');
+        return;
+      }
+    } catch (e) {}
     window.location.href = `rawbt:${encodeURIComponent(rawBtPayload)}`;
+    toast('已送出收據資料至 RawBT');
   }
 
   function openHistoryModal() {
@@ -3415,7 +3602,7 @@
           const picked = analyzedRoutes.reduce((best, cur) => {
             if (straightKm >= 5.5) {
               if (cur.hasFreeway && !best.hasFreeway && cur.route.duration <= best.route.duration + 150) return cur;
-              if (!cur.hasFreeway && best.hasFreeway && best.route.duration <= cur.route.duration + 150) return best;
+              if (!cur.hasFreeway && best.hasFreeway && cur.route.duration <= best.route.duration + 150) return best;
             }
             return cur.route.duration < best.route.duration ? cur : best;
           }, analyzedRoutes[0]);
@@ -3550,7 +3737,7 @@
               const picked = analyzedRoutes.reduce((best, cur) => {
                 if (straightKm >= 5.5) {
                   if (cur.hasFreeway && !best.hasFreeway && cur.route.duration <= best.route.duration + 150) return cur;
-                  if (!cur.hasFreeway && best.hasFreeway && best.route.duration <= cur.route.duration + 150) return best;
+                  if (!cur.hasFreeway && best.hasFreeway && cur.route.duration <= best.route.duration + 150) return best;
                 }
                 return cur.route.duration < best.route.duration ? cur : best;
               }, analyzedRoutes[0]);
@@ -3683,7 +3870,7 @@
       const picked = analyzedRoutes.reduce((best, cur) => {
         if (straightKm >= 5.5) {
           if (cur.hasFreeway && !best.hasFreeway && cur.route.duration <= best.route.duration + 150) return cur;
-          if (!cur.hasFreeway && best.hasFreeway && best.route.duration <= cur.route.duration + 150) return best;
+          if (!cur.hasFreeway && best.hasFreeway && cur.route.duration <= best.route.duration + 150) return best;
         }
         return cur.route.duration < best.route.duration ? cur : best;
       }, analyzedRoutes[0]);
