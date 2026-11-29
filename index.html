@@ -725,7 +725,7 @@
 
         <div class="bg-[#0d1424] rounded-2xl border border-slate-700/70 p-3 flex items-center justify-between gap-2">
           <div>
-            <div class="text-xs font-black text-slate-200">📱 目前程式版本：<span id="appVersionBadge" class="text-amber-400 mono">v1.0.16</span></div>
+            <div class="text-xs font-black text-slate-200">📱 目前程式版本：<span id="appVersionBadge" class="text-amber-400 mono">v1.0.17</span></div>
             <div id="updateCheckSubtext" class="text-[11px] text-slate-400 mt-0.5">開啟時自動檢查雲端最新版本</div>
           </div>
           <button type="button" onclick="checkAppUpdate(true)" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black whitespace-nowrap shrink-0 shadow active:scale-95">
@@ -740,7 +740,7 @@
   <div id="updateAvailableModal" class="hidden fixed inset-0 z-[75] bg-black/80 flex items-center justify-center p-4">
     <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-sm p-4 shadow-2xl border border-amber-400/60 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
-        <h3 class="font-black text-base text-amber-400">🎉 發現新版本 <span id="newVersionTag" class="mono">v1.0.16</span></h3>
+        <h3 class="font-black text-base text-amber-400">🎉 發現新版本 <span id="newVersionTag" class="mono">v1.0.17</span></h3>
         <button type="button" onclick="closeModal('updateAvailableModal')" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
       </div>
       <div class="bg-[#0d1424] rounded-2xl p-3 border border-slate-700/70 space-y-1.5 text-xs">
@@ -815,7 +815,7 @@
 
 <script>
   const APP_KEY = 'taximeter_dark_cockpit_v1';
-  const APP_VERSION = '1.0.16';
+  const APP_VERSION = '1.0.17';
   const UPDATE_MANIFEST_URL = 'https://gist.githubusercontent.com/kuokueifang-ship-it/6b92ed0073d93aa7cb1c58907482b7b8/raw/version.json';
   const SHARED_POIS_URL = 'https://gist.githubusercontent.com/kuokueifang-ship-it/6b92ed0073d93aa7cb1c58907482b7b8/raw/shared_pois.json';
   const DEFAULT_UPDATE_URL = 'https://reurl.cc/aEQ6Zl';
@@ -1518,19 +1518,19 @@
     });
 
     sortCandidatesByProximity(candidates);
-    renderPoiSuggestBox(which, query, candidates.slice(0, 15), true, refPoint);
+    renderPoiSuggestBox(which, query, candidates.slice(0, 8), true, refPoint);
 
-    const biasLat = refPoint ? refPoint.lat : 24.9850;
-    const biasLon = refPoint ? refPoint.lon : 121.3500;
+    const biasLat = refPoint ? refPoint.lat : 24.9333;
+    const biasLon = refPoint ? refPoint.lon : 121.3694;
     const cjkChars = Array.from(new Set((query.match(/[\u4e00-\u9fa5]/g) || [])));
-    const isRelevantResult = (title, addr) => {
-      const combined = `${title || ''} ${addr || ''}`.toLowerCase();
+
+    const isRelevantResult = (titleStr, addrStr) => {
+      const combined = `${titleStr || ''} ${addrStr || ''}`.replace(/\s+/g, '').toLowerCase();
       if (combined.includes(normQ)) return true;
       if (cjkChars.length >= 2) {
-        const hitCount = cjkChars.filter(ch => combined.includes(ch)).length;
-        return hitCount >= Math.min(2, cjkChars.length);
+        return cjkChars.every(ch => combined.includes(ch));
       }
-      return cjkChars.length === 1 && combined.includes(cjkChars[0]);
+      return false;
     };
 
     const fetchPhoton = async (searchStr) => {
@@ -1567,7 +1567,7 @@
 
     const fetchNominatim = async (searchStr) => {
       try {
-        const viewbox = `${(biasLon - 0.35).toFixed(4)},${(biasLat + 0.35).toFixed(4)},${(biasLon + 0.35).toFixed(4)},${(biasLat - 0.35).toFixed(4)}`;
+        const viewbox = `${(biasLon - 0.25).toFixed(4)},${(biasLat + 0.25).toFixed(4)},${(biasLon + 0.25).toFixed(4)},${(biasLat - 0.25).toFixed(4)}`;
         const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(searchStr)}&countrycodes=tw&viewbox=${viewbox}&addressdetails=1&limit=20&accept-language=zh-TW`);
         if (!res.ok) return [];
         const arr = await res.json();
@@ -1592,11 +1592,7 @@
       } catch (e) { return []; }
     };
 
-    const queriesToRun = [
-      fetchNominatim(query),
-      fetchNominatim(`台灣 ${query}`),
-      fetchPhoton(query)
-    ];
+    const queriesToRun = [fetchNominatim(query), fetchPhoton(query)];
     if (localCityPrefix && !query.includes(localCityPrefix)) {
       queriesToRun.unshift(fetchNominatim(`${localCityPrefix} ${query}`));
       queriesToRun.unshift(fetchPhoton(`${localCityPrefix} ${query}`));
@@ -1621,12 +1617,12 @@
     sortCandidatesByProximity(candidates);
 
     if (refPoint) {
-      // 若有「車隊共享 / 常用點」尚未取得座標，背景靜默反查座標後自動重排（不卡住畫面）
+      // 若有「車隊共享 / 已記憶 / 常用點」尚未取得座標，背景靜默反查座標後自動重排（不卡住畫面）
       const unlocatedLocals = candidates.filter(c =>
         c.source !== 'online' &&
         (typeof c.lat !== 'number' || typeof c.lon !== 'number' || isNaN(c.lat) || isNaN(c.lon)) &&
         c.addr
-      ).slice(0, 12);
+      ).slice(0, 8);
 
       if (unlocatedLocals.length > 0) {
         Promise.all(unlocatedLocals.map(async c => {
@@ -1647,13 +1643,13 @@
           const latestVal = (document.getElementById(which === 'start' ? 'inputStartAddr' : 'inputEndAddr')?.value.trim()) || '';
           if (latestVal === query) {
             sortCandidatesByProximity(candidates);
-            renderPoiSuggestBox(which, query, candidates.slice(0, 15), false, refPoint);
+            renderPoiSuggestBox(which, query, candidates.slice(0, 8), false, refPoint);
           }
         });
       }
     }
 
-    renderPoiSuggestBox(which, query, candidates.slice(0, 15), false, refPoint);
+    renderPoiSuggestBox(which, query, candidates.slice(0, 8), false, refPoint);
   }
 
   function renderPoiSuggestBox(which, query, list, isLoading, refPoint = null) {
