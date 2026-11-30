@@ -1150,7 +1150,7 @@
         const parsed = JSON.parse(raw);
         if (parsed.settings) appState.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
         if (Array.isArray(parsed.landmarks)) appState.landmarks = parsed.landmarks;
-        if (Array.isArray(parsed.companyCache)) appState.companyCache = parsed.companyCache;
+        appState.companyCache = [];
         if (Array.isArray(parsed.records)) appState.records = parsed.records;
         if (parsed.meter && parsed.meter.running) {
           pendingInterruptedMeter = { ...parsed.meter };
@@ -1226,15 +1226,7 @@
   }
 
   function rememberCompanyMapping(alias, addr, lat, lon) {
-    const cleanAlias = String(alias || '').trim();
-    const cleanAddr = sanitizeTaiwanAddress(addr);
-    if (!cleanAlias || !cleanAddr) return;
-    const idx = appState.companyCache.findIndex(x => x.alias === cleanAlias);
-    const entry = { alias: cleanAlias, addr: cleanAddr, lat: lat ?? null, lon: lon ?? null };
-    if (idx >= 0) appState.companyCache[idx] = entry;
-    else appState.companyCache.unshift(entry);
-    if (appState.companyCache.length > 200) appState.companyCache.pop();
-    saveAppState();
+    // 已停用本機記憶地址功能
   }
 
   function renderLandmarkChips() {
@@ -1354,11 +1346,7 @@
         candidates.push({ title: name || addr, addr: addr || name, lat: p.lat, lon: p.lon, source: 'shared', rawQuery: q });
       }
     });
-    (appState.companyCache || []).forEach(c => {
-      if ((c.alias || '').toLowerCase().includes(q) || (c.addr || '').toLowerCase().includes(q)) {
-        candidates.push({ title: c.alias, addr: c.addr, lat: c.lat, lon: c.lon, source: 'memory', rawQuery: q });
-      }
-    });
+
     (appState.landmarks || []).forEach(l => {
       const name = typeof l === 'string' ? l : l.name;
       const addr = typeof l === 'string' ? l : l.addr;
@@ -1478,16 +1466,9 @@
       if (inp) inp.value = editedAddr;
       if (which === 'start') boundStartGpsCoords = null;
       else boundEndGpsCoords = null;
-      if (labelName && labelName !== editedAddr) {
-        rememberCompanyMapping(labelName, editedAddr, null, null);
-      }
-      const cleanRawQ = String(item.rawQuery || '').replace(/[（(][^()（）]+[)）]$/, '').trim();
-      if (cleanRawQ && cleanRawQ !== labelName && cleanRawQ !== editedAddr) {
-        rememberCompanyMapping(cleanRawQ, editedAddr, null, null);
-      }
       syncRouteDraftToStorage({ lastSearchWhich: '', lastSearchQuery: '' });
       refreshUI();
-      toast(`✅ 已補齊門牌並記住「${labelName}」：${editedAddr}`);
+      toast(`✅ 已補齊門牌「${labelName}」：${editedAddr}`);
     });
   }
 
@@ -1904,13 +1885,7 @@
       }
     });
 
-    (appState.companyCache || []).forEach(c => {
-      if ((c.alias || '').toLowerCase().includes(q) || (c.addr || '').toLowerCase().includes(q)) {
-        const hasCoord = typeof c.lat === 'number' && typeof c.lon === 'number' && !isNaN(c.lat);
-        const distM = (activeRef && hasCoord) ? haversineMeters(activeRef.lat, activeRef.lon, c.lat, c.lon) : 9999999;
-        candidates.push({ title: c.alias, addr: c.addr, lat: c.lat, lon: c.lon, source: 'memory', rawQuery: q, _distMeters: distM });
-      }
-    });
+
 
     (appState.landmarks || []).forEach(l => {
       const name = typeof l === 'string' ? l : l.name;
@@ -3043,8 +3018,7 @@
 
     // 1. 優先比對車隊共享雲端地標庫與本機記憶地址（秒抓精準座標，免受免費圖資漏門牌影響）
     const allSavedPois = [
-      ...(sharedPoisList || []).map(p => ({ alias: p.name, addr: p.addr, lat: p.lat, lon: p.lon })),
-      ...(appState.companyCache || [])
+      ...(sharedPoisList || []).map(p => ({ alias: p.name, addr: p.addr, lat: p.lat, lon: p.lon }))
     ];
     const hitSaved = allSavedPois.find(x => {
       const a1 = sanitizeTaiwanAddress(x.alias || '');
