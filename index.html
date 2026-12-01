@@ -357,16 +357,14 @@
             <div class="flex items-center justify-between gap-1.5">
               <span class="text-[11px] font-black text-emerald-500 whitespace-nowrap">🟢 上車起點</span>
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="fillCurrentLocation()" class="px-2.5 py-1.5 rounded-xl bg-[#1e293b] hover:bg-slate-700 border border-emerald-500/50 text-xs font-black text-emerald-400 whitespace-nowrap shrink-0 active:scale-95">
-                  📍 目前位置
-                </button>
-                <button type="button" onclick="fillCurrentCoordinates()" title="直接帶入目前 GPS 經緯度座標" class="px-2.5 py-1.5 rounded-xl bg-sky-950/90 hover:bg-sky-900 border border-sky-400/50 text-xs font-black text-sky-300 whitespace-nowrap shrink-0 active:scale-95">
-                  📌 座標
+               
+                <button type="button" onclick="fillCurrentCoordinates()" title="直接帶入目前 GPS 經緯度座標" class="px-2.5 py-1.5 rounded-xl bg-[#1e293b] bg-sky-950/90 hover:bg-sky-900 border border-sky-400/50 text-xs font-black text-sky-300 whitespace-nowrap shrink-0 active:scale-95">
+                 📍 目前位置
                 </button>
               </div>
             </div>
             <div class="relative flex-1 min-w-0">
-              <input type="text" id="inputStartAddr" oninput="onStartAddrManualInput()" onfocus="onRouteInputFocus('start')" onblur="scheduleHidePoiSuggestBox('start')" onkeydown="if(event.key==='Enter') hideAllPoiSuggestBoxes()" placeholder="留空=目前位置；或輸入地址、地標名、25.03,121.56 格式座標" class="w-full px-3 py-2.5 rounded-xl bg-[#111827] border-2 border-emerald-500/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-400">
+              <input type="text" id="inputStartAddr" oninput="onStartAddrManualInput()" onfocus="onRouteInputFocus('start')" onblur="scheduleHidePoiSuggestBox('start')" onkeydown="if(event.key==='Enter') hideAllPoiSuggestBoxes()" placeholder="輸入公司名、座標或留空帶入目前位置" class="w-full px-3 py-2.5 rounded-xl bg-[#111827] border-2 border-emerald-500/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-400">
             </div>
             <div id="startPoiSuggestBox" class="hidden mt-1.5 rounded-2xl bg-[#0d1424] border border-emerald-500/50 p-2 shadow-xl space-y-1 text-xs"></div>
           </div>
@@ -376,7 +374,7 @@
             <div class="flex gap-1.5">
               <div class="relative flex-1 min-w-0">
                 <span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-black text-rose-500 whitespace-nowrap">🔴 終點</span>
-                <input type="text" id="inputEndAddr" oninput="onEndAddrManualInput()" onfocus="onRouteInputFocus('end')" onblur="scheduleHidePoiSuggestBox('end')" onkeydown="if(event.key==='Enter') hideAllPoiSuggestBoxes()" placeholder="輸入公司名稱、地址、路名、地標..." class="w-full pl-16 pr-3 py-2.5 rounded-xl bg-[#111827] border-2 border-rose-500/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-400">
+                <input type="text" id="inputEndAddr" oninput="onEndAddrManualInput()" onfocus="onRouteInputFocus('end')" onblur="scheduleHidePoiSuggestBox('end')" onkeydown="if(event.key==='Enter') hideAllPoiSuggestBoxes()" placeholder="輸入完整地址、路名、地標..." class="w-full pl-16 pr-3 py-2.5 rounded-xl bg-[#111827] border-2 border-rose-500/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-400">
               </div>
               <button type="button" onclick="clearRouteInputs()" class="px-2.5 py-2.5 rounded-xl bg-[#1e293b] hover:bg-slate-700 border border-rose-500/50 text-xs font-black text-rose-400 whitespace-nowrap shrink-0 active:scale-95">
                 清空
@@ -451,30 +449,6 @@
       ※ 本工具僅供車資試算與記帳輔助參考，實際收費以法定計費表或雙方約定為準。
     </footer>
 
-  </div>
-
-  <!-- 結算後行動提示視窗 -->
-  <div id="postCheckoutModal" class="hidden fixed inset-0 z-[55] bg-black/75 flex items-center justify-center p-4">
-    <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-sm p-4 shadow-2xl border border-slate-700 space-y-3">
-      <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
-        <h3 class="font-black text-base text-amber-400">✅ 結算完成</h3>
-        <button type="button" onclick="closeModal('postCheckoutModal')" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
-      </div>
-      <div class="text-xs text-slate-300 space-y-1">
-        <div id="postCheckoutEndLabel" class="font-bold text-slate-200 truncate"></div>
-      </div>
-      <div class="space-y-2">
-        <button type="button" id="btnReturnTrip" onclick="doReturnTrip()" class="w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-black flex items-center justify-center gap-2 active:scale-[0.98]">
-          <span>↩</span><span>以本次終點為下一程起點（回程）</span>
-        </button>
-        <button type="button" id="btnSaveLandmarkFromEnd" onclick="doSaveEndAsLandmark()" class="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-black flex items-center justify-center gap-2 active:scale-[0.98]">
-          <span>📌</span><span>將終點加入常用地標</span>
-        </button>
-        <button type="button" onclick="closeModal('postCheckoutModal')" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold active:scale-[0.98]">
-          關閉
-        </button>
-      </div>
-    </div>
   </div>
 
   <!-- 下車結算視窗 -->
@@ -782,7 +756,7 @@
 
         <div class="bg-[#0d1424] rounded-2xl border border-slate-700/70 p-3 flex items-center justify-between gap-2">
           <div>
-            <div class="text-xs font-black text-slate-200">📱 目前程式版本：<span id="appVersionBadge" class="text-amber-400 mono">v1.0.21</span></div>
+            <div class="text-xs font-black text-slate-200">📱 目前程式版本：<span id="appVersionBadge" class="text-amber-400 mono">v1.0.22</span></div>
             <div id="updateCheckSubtext" class="text-[11px] text-slate-400 mt-0.5">開啟時自動檢查雲端最新版本</div>
           </div>
           <button type="button" onclick="checkAppUpdate(true)" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black whitespace-nowrap shrink-0 shadow active:scale-95">
@@ -797,7 +771,7 @@
   <div id="updateAvailableModal" class="hidden fixed inset-0 z-[75] bg-black/80 flex items-center justify-center p-4">
     <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-sm p-4 shadow-2xl border border-amber-400/60 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
-        <h3 class="font-black text-base text-amber-400">🎉 發現新版本 <span id="newVersionTag" class="mono">v1.0.21</span></h3>
+        <h3 class="font-black text-base text-amber-400">🎉 發現新版本 <span id="newVersionTag" class="mono">v1.0.22</span></h3>
         <button type="button" onclick="closeModal('updateAvailableModal')" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
       </div>
       <div class="bg-[#0d1424] rounded-2xl p-3 border border-slate-700/70 space-y-1.5 text-xs">
@@ -824,52 +798,6 @@
       <div class="grid grid-cols-2 gap-2">
         <button type="button" onclick="closeModal('customInputModal')" class="py-2 rounded-xl bg-slate-800 text-xs font-bold">取消</button>
         <button type="button" id="customInputConfirmBtn" class="py-2 rounded-xl bg-emerald-600 text-white text-xs font-black">確定</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 常用地點操作選單視窗 -->
-  <div id="landmarkActionModal" class="hidden fixed inset-0 z-[70] bg-black/75 flex items-center justify-center p-4">
-    <div class="bg-[#151e32] text-slate-100 rounded-2xl w-full max-w-xs p-4 shadow-xl border border-slate-700 space-y-3">
-      <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
-        <h4 id="landmarkActionTitle" class="font-black text-sm text-amber-400 truncate">常用地點</h4>
-        <button type="button" onclick="closeModal('landmarkActionModal')" class="w-7 h-7 rounded-full bg-slate-800 text-xs font-bold text-slate-300">✕</button>
-      </div>
-      <p id="landmarkActionAddr" class="text-xs text-slate-300 break-all leading-relaxed"></p>
-      <input type="hidden" id="landmarkActionIdx">
-      <div class="space-y-2 pt-1">
-        <button type="button" onclick="onLandmarkActionEdit()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black flex items-center justify-center gap-1.5 active:scale-95">
-          <span>✏️</span><span>修改名稱或地址</span>
-        </button>
-        <button type="button" onclick="onLandmarkActionDelete()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black flex items-center justify-center gap-1.5 active:scale-95">
-          <span>🗑️</span><span>刪除此常用地點</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 編輯常用點視窗 -->
-  <div id="editLandmarkModal" class="hidden fixed inset-0 z-[70] bg-black/75 flex items-center justify-center p-4">
-    <div class="bg-[#151e32] text-slate-100 rounded-2xl w-full max-w-sm p-4 shadow-xl border border-slate-700 space-y-3">
-      <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
-        <h4 class="font-black text-sm text-amber-400">✏️ 編輯常用地點</h4>
-        <button type="button" onclick="closeModal('editLandmarkModal')" class="w-7 h-7 rounded-full bg-slate-800 text-xs font-bold text-slate-300">✕</button>
-      </div>
-      <input type="hidden" id="editLandmarkIdx">
-      <div class="space-y-2.5 text-xs">
-        <div>
-          <label class="block font-bold text-slate-300 mb-1">1. 顯示簡稱</label>
-          <input type="text" id="editLandmarkName" class="w-full py-2.5 px-3 rounded-xl bg-[#0d1424] border border-slate-600 text-sm font-bold text-white focus:outline-none focus:border-emerald-400">
-        </div>
-        <div>
-          <label class="block font-bold text-slate-300 mb-1">2. 完整實際地址</label>
-          <input type="text" id="editLandmarkAddr" class="w-full py-2.5 px-3 rounded-xl bg-[#0d1424] border border-slate-600 text-sm text-white focus:outline-none focus:border-amber-400">
-        </div>
-      </div>
-      <div class="grid grid-cols-3 gap-2 pt-1">
-        <button type="button" onclick="closeModal('editLandmarkModal')" class="py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">取消</button>
-        <button type="button" onclick="deleteLandmarkFromEditModal()" class="py-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-700/60 text-rose-300 text-xs font-bold active:scale-95">🗑️ 刪除</button>
-        <button type="button" onclick="saveEditLandmark()" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black active:scale-95">✅ 儲存</button>
       </div>
     </div>
   </div>
@@ -921,15 +849,15 @@
         <button type="button" id="btnCloseTrialModal" onclick="closeTrialOverlay()" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
       </div>
       <p class="text-xs text-slate-300 leading-relaxed">
-        本軟體提供 <strong class="text-amber-400">14 天全功能免費試用</strong>。試用期滿後，請將下方「專屬裝置碼」傳送給管理員取得授權開通碼,每組售價:500元,終身使用權/免月租費/管理員LINE ID:0988985290。
+        本軟體提供 <strong class="text-amber-400">14 天全功能免費試用</strong>。試用期滿後，請將下方「專屬設備碼」傳送給管理員取得授權開通碼。,每組售價:500元,終身使用權/免月租費/管理員LINE ID:0988985290。
       </p>
       <div class="bg-[#0d1424] rounded-2xl p-3 border border-slate-700 flex items-center justify-between gap-2">
         <div>
-          <div class="text-[11px] text-slate-400 font-bold">📱 您的專屬裝置碼</div>
-          <div id="lockDeviceIdText" class="mono text-base font-black text-sky-400 mt-0.5">A00000</div>
+          <div class="text-[11px] text-slate-400 font-bold">📱 您的專屬設備碼</div>
+          <div id="lockDeviceIdText" class="mono text-base font-black text-sky-400 mt-0.5">TX-0000-0000</div>
         </div>
         <button type="button" onclick="copyDeviceIdForAdmin()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black shrink-0 active:scale-95">
-          複製裝置碼
+          複製設備碼
         </button>
       </div>
       <div class="space-y-1.5">
@@ -947,7 +875,7 @@
 
 <script>
   const APP_KEY = 'taximeter_dark_cockpit_v1';
-  const APP_VERSION = '1.0.21';
+  const APP_VERSION = '1.0.22';
   const UPDATE_MANIFEST_URL = 'https://gist.githubusercontent.com/kuokueifang-ship-it/6b92ed0073d93aa7cb1c58907482b7b8/raw/version.json';
   const SHARED_POIS_URL = 'https://gist.githubusercontent.com/kuokueifang-ship-it/6b92ed0073d93aa7cb1c58907482b7b8/raw/shared_pois.json';
   const SHARED_POIS_CACHE_KEY = 'taximeter_shared_pois_cache_v1';
@@ -1014,8 +942,6 @@
   let boundStartGpsCoords = null;
   let boundEndGpsCoords = null;
   let targetEndCoords = null;
-  let startNavTarget = null; // { exact: boolean, lat?: number, lon?: number, address: string }
-  let endNavTarget = null;   // { exact: boolean, lat?: number, lon?: number, address: string }
   let poiCandidatesMap = { start: [], end: [] };
   let poiHideTimers = { start: null, end: null };
 
@@ -1127,16 +1053,7 @@
   }
 
   function sanitizeTaiwanAddress(str) {
-    return String(str || '')
-      .replace(/^台灣|^臺灣/, '')
-      .replace(/^(新){2,}北市/, '新北市')
-      .replace(/^(台|臺){2,}北市/, '台北市')
-      .replace(/^(台|臺){2,}中市/, '台中市')
-      .replace(/^(台|臺){2,}南市/, '台南市')
-      .replace(/^(桃){2,}園市/, '桃園市')
-      .replace(/^(高){2,}雄市/, '高雄市')
-      .replace(/\s+/g, ' ')
-      .trim();
+    return String(str || '').replace(/^台灣|^臺灣/, '').replace(/\s+/g, ' ').trim();
   }
 
   function saveAppState() {
@@ -1150,7 +1067,7 @@
         const parsed = JSON.parse(raw);
         if (parsed.settings) appState.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
         if (Array.isArray(parsed.landmarks)) appState.landmarks = parsed.landmarks;
-        appState.companyCache = [];
+        if (Array.isArray(parsed.companyCache)) appState.companyCache = parsed.companyCache;
         if (Array.isArray(parsed.records)) appState.records = parsed.records;
         if (parsed.meter && parsed.meter.running) {
           pendingInterruptedMeter = { ...parsed.meter };
@@ -1226,7 +1143,15 @@
   }
 
   function rememberCompanyMapping(alias, addr, lat, lon) {
-    // 已停用本機記憶地址功能
+    const cleanAlias = String(alias || '').trim();
+    const cleanAddr = sanitizeTaiwanAddress(addr);
+    if (!cleanAlias || !cleanAddr) return;
+    const idx = appState.companyCache.findIndex(x => x.alias === cleanAlias);
+    const entry = { alias: cleanAlias, addr: cleanAddr, lat: lat ?? null, lon: lon ?? null };
+    if (idx >= 0) appState.companyCache[idx] = entry;
+    else appState.companyCache.unshift(entry);
+    if (appState.companyCache.length > 200) appState.companyCache.pop();
+    saveAppState();
   }
 
   function renderLandmarkChips() {
@@ -1240,7 +1165,7 @@
     html += `<button type="button" onclick="openAddLandmarkModal()" class="px-3 py-1.5 rounded-full bg-emerald-300 hover:bg-emerald-200 text-slate-950 text-xs font-black shadow-sm active:scale-95">+ 新增常用點</button>`;
     (appState.landmarks || []).forEach((item, idx) => {
       const label = typeof item === 'string' ? item : (item.name || item.addr);
-      html += `<button type="button" onclick="applyLandmarkChip(${idx})" oncontextmenu="event.preventDefault(); showLandmarkContextMenu(${idx});" class="px-3 py-1.5 rounded-full bg-[#1e293b] hover:bg-slate-700 border border-slate-600/80 text-slate-200 text-xs font-bold active:scale-95">${esc(label)}</button>`;
+      html += `<button type="button" onclick="applyLandmarkChip(${idx})" oncontextmenu="event.preventDefault(); deleteLandmarkChip(${idx});" class="px-3 py-1.5 rounded-full bg-[#1e293b] hover:bg-slate-700 border border-slate-600/80 text-slate-200 text-xs font-bold active:scale-95">${esc(label)}</button>`;
     });
     box.innerHTML = html;
   }
@@ -1256,7 +1181,7 @@
     const addr = typeof item === 'string' ? item : (item.addr || item.name);
     const inp = document.getElementById(chipInsertMode === 'start' ? 'inputStartAddr' : 'inputEndAddr');
     if (inp) inp.value = addr;
-    if (chipInsertMode === 'start') boundStartGpsCoords = null;
+    if (chipInsertMode === 'start') { boundStartGpsCoords = null; boundStartResolvedAddr = ''; }
     else boundEndGpsCoords = null;
     syncRouteDraftToStorage();
     refreshUI();
@@ -1296,9 +1221,263 @@
 
   function onStartAddrManualInput() {
     boundStartGpsCoords = null;
+    boundStartResolvedAddr = '';
     syncRouteDraftToStorage();
     triggerPoiSuggest('start');
     refreshUI();
+  }
+
+  let endPublicSearchTimer = null;
+  let endPublicSearchAbort = null;
+  let lastEndAutoFilledKey = '';
+
+  function formatPublicTaiwanAddress(item) {
+    if (!item) return '';
+    const a = item.address || {};
+    const city = a.city || a.county || a.state || '';
+    const district = a.suburb || a.city_district || a.town || a.district || '';
+    const road = a.road || a.pedestrian || a.street || '';
+    const neighbourhood = a.neighbourhood || '';
+    const houseNo = a.house_number ? `${String(a.house_number).replace(/號+$/g, '')}號` : '';
+    const parts = [city, district, neighbourhood, road, houseNo]
+      .map(s => String(s || '').trim())
+      .filter(Boolean);
+    const dedup = [];
+    for (const p of parts) {
+      if (!dedup.some(prev => prev.includes(p) || p.includes(prev))) {
+        dedup.push(p);
+      }
+    }
+    const joined = sanitizeTaiwanAddress(dedup.join(''));
+    if (joined && joined.length >= 5) return joined;
+    return sanitizeTaiwanAddress((item.display_name || '').split(',').slice(0, 4).join('').trim());
+  }
+
+  const TW_ADMIN_AREA_HINTS = [
+    '三峽', '樹林', '鶯歌', '土城', '板橋', '中和', '永和', '新店', '新莊', '三重',
+    '蘆洲', '五股', '泰山', '林口', '淡水', '汐止', '瑞芳', '深坑', '八里', '金山', '萬里',
+    '桃園', '中壢', '平鎮', '楊梅', '龍潭', '八德', '大溪', '龜山', '蘆竹', '大園', '觀音', '新屋',
+    '台北', '臺北', '新北', '基隆', '新竹', '竹北', '苗栗', '台中', '臺中', '彰化', '南投',
+    '雲林', '嘉義', '台南', '臺南', '高雄', '屏東', '宜蘭', '花蓮', '台東', '臺東'
+  ];
+
+  function extractAreaHintFromKeyword(q) {
+    for (const area of TW_ADMIN_AREA_HINTS) {
+      if (q.includes(area)) return area;
+    }
+    return '';
+  }
+
+  function scorePublicCandidate(item, keyword, areaHint) {
+    let score = 0;
+    const title = String(item.title || '');
+    const addr = String(item.addr || '');
+    const combined = `${title} ${addr}`;
+
+    if (title === keyword) score += 120;
+    else if (title.includes(keyword)) score += 90;
+    else if (combined.includes(keyword)) score += 50;
+
+    if (areaHint) {
+      const areaAlt = areaHint.replace(/台/g, '臺');
+      if (addr.includes(areaHint) || addr.includes(areaAlt)) score += 100;
+      else if (title.includes(areaHint) || title.includes(areaAlt)) score += 60;
+      else score -= 45;
+    }
+
+    if (/\d+號/.test(addr)) score += 15;
+    if (typeof item._distMeters === 'number' && isFinite(item._distMeters)) {
+      score -= Math.min(40, item._distMeters / 1000);
+    }
+    return score;
+  }
+
+  async function queryPublicCompanyCandidates(keyword) {
+    const q = String(keyword || '').trim();
+    if (q.length < 2) return [];
+    if (endPublicSearchAbort) {
+      try { endPublicSearchAbort.abort(); } catch (e) {}
+    }
+    endPublicSearchAbort = new AbortController();
+    const signal = endPublicSearchAbort.signal;
+    const refPoint = lastSmoothPoint || boundStartGpsCoords || { lat: 24.985, lon: 121.42 };
+    const areaHint = extractAreaHintFromKeyword(q);
+    const strippedPlace = areaHint ? q.replace(areaHint, '').trim() : '';
+
+    // 1) Nominatim 搜尋（同時帶入去行政區前綴的機構名稱，如「樹林監理站」->「監理站」＋「新北市樹林區」）
+    const nomQueries = [q];
+    if (strippedPlace && strippedPlace.length >= 2) {
+      nomQueries.push(`${areaHint} ${strippedPlace}`);
+      nomQueries.push(strippedPlace);
+    }
+
+    const fetchNom = async (queryStr) => {
+      const url = new URL('https://nominatim.openstreetmap.org/search');
+      url.searchParams.set('q', queryStr);
+      url.searchParams.set('format', 'json');
+      url.searchParams.set('addressdetails', '1');
+      url.searchParams.set('countrycodes', 'tw');
+      url.searchParams.set('accept-language', 'zh-TW,zh');
+      url.searchParams.set('limit', '10');
+      try {
+        const resp = await fetch(url.toString(), { signal, headers: { 'Accept': 'application/json' } });
+        if (!resp.ok) return [];
+        const rows = await resp.json();
+        if (!Array.isArray(rows)) return [];
+        return rows.map(row => {
+          const fullAddr = formatPublicTaiwanAddress(row);
+          const title = row.name || (row.display_name ? row.display_name.split(',')[0].trim() : q);
+          const lat = parseFloat(row.lat);
+          const lon = parseFloat(row.lon);
+          const hasCoord = Number.isFinite(lat) && Number.isFinite(lon);
+          const distM = hasCoord ? haversineMeters(refPoint.lat, refPoint.lon, lat, lon) : 9999999;
+          return {
+            title,
+            addr: fullAddr,
+            lat: hasCoord ? lat : null,
+            lon: hasCoord ? lon : null,
+            source: 'public',
+            rawQuery: q,
+            _distMeters: distM
+          };
+        });
+      } catch (e) {
+        return [];
+      }
+    };
+
+    // 2) Photon 圖資搜尋（對台灣公家機關、監理站、醫院、公司名稱命中率更高）
+    const fetchPhoton = async (queryStr) => {
+      const url = new URL('https://photon.komoot.io/api/');
+      url.searchParams.set('q', `台灣 ${queryStr}`);
+      url.searchParams.set('lat', String(refPoint.lat));
+      url.searchParams.set('lon', String(refPoint.lon));
+      url.searchParams.set('limit', '10');
+      try {
+        const resp = await fetch(url.toString(), { signal, headers: { 'Accept-Language': 'zh-TW,zh;q=0.9' } });
+        if (!resp.ok) return [];
+        const data = await resp.json();
+        const feats = Array.isArray(data?.features) ? data.features : [];
+        return feats.map(f => {
+          const coords = f?.geometry?.coordinates || [];
+          const lon = parseFloat(coords[0]);
+          const lat = parseFloat(coords[1]);
+          const p = f?.properties || {};
+          const city = p.county || p.city || p.state || '';
+          const dist = p.district || p.locality || '';
+          const road = p.street || '';
+          const house = p.housenumber ? `${String(p.housenumber).replace(/號+$/g, '')}號` : '';
+          const title = String(p.name || '').trim() || q;
+          const composed = sanitizeTaiwanAddress([city, dist, road, house].filter(Boolean).join('')) || title;
+          const hasCoord = Number.isFinite(lat) && Number.isFinite(lon);
+          const distM = hasCoord ? haversineMeters(refPoint.lat, refPoint.lon, lat, lon) : 9999999;
+          return {
+            title,
+            addr: composed,
+            lat: hasCoord ? lat : null,
+            lon: hasCoord ? lon : null,
+            source: 'public',
+            rawQuery: q,
+            _distMeters: distM
+          };
+        });
+      } catch (e) {
+        return [];
+      }
+    };
+
+    try {
+      const tasks = [
+        ...nomQueries.map(nq => fetchNom(nq)),
+        fetchPhoton(q),
+        ...(strippedPlace && strippedPlace.length >= 2 ? [fetchPhoton(`${areaHint} ${strippedPlace}`)] : [])
+      ];
+      const batches = await Promise.all(tasks);
+      const merged = batches.flat();
+
+      // 去重（同標題＋地址近似或距離 60 公尺內視為同一地點）
+      const unique = [];
+      for (const item of merged) {
+        if (!item.addr) continue;
+        if (item.lat && item.lon && !isValidCoordForTaiwanAddr(item.addr, item.lat, item.lon)) continue;
+        const dup = unique.some(u =>
+          (u.title === item.title && u.addr === item.addr) ||
+          (u.lat && item.lat && haversineMeters(u.lat, u.lon, item.lat, item.lon) < 60 && u.title === item.title)
+        );
+        if (!dup) {
+          item._score = scorePublicCandidate(item, q, areaHint);
+          unique.push(item);
+        }
+      }
+
+      unique.sort((a, b) => (b._score - a._score) || (a._distMeters - b._distMeters));
+      return unique.slice(0, 6);
+    } catch (err) {
+      if (err && err.name !== 'AbortError') {
+        console.warn('免金鑰公開搜尋查無結果或逾時：', err);
+      }
+      return [];
+    }
+  }
+
+  function applyPublicEndResult(queryText, item, isAuto) {
+    const endInp = document.getElementById('inputEndAddr');
+    if (!endInp || !item || !item.addr) return;
+    endInp.value = item.addr;
+    if (typeof item.lat === 'number' && typeof item.lon === 'number' && !isNaN(item.lat) && !isNaN(item.lon)) {
+      boundEndGpsCoords = { lat: item.lat, lon: item.lon };
+      targetEndCoords = { lat: item.lat, lon: item.lon };
+    } else {
+      boundEndGpsCoords = null;
+    }
+    const cleanAlias = String(item.title || queryText || '').replace(/[（(][^()（）]+[)）]$/, '').trim();
+    if (cleanAlias && cleanAlias !== item.addr) {
+      rememberCompanyMapping(cleanAlias, item.addr, item.lat, item.lon);
+    }
+    if (queryText && queryText !== cleanAlias && queryText !== item.addr) {
+      rememberCompanyMapping(queryText, item.addr, item.lat, item.lon);
+    }
+    hideAllPoiSuggestBoxes();
+    syncRouteDraftToStorage({ endAddr: item.addr, endCoords: boundEndGpsCoords });
+    refreshUI();
+    toast(isAuto ? `已自動帶入完整地址：${item.addr}` : `已帶入地址：${item.addr}`);
+  }
+
+  function renderEndPublicCandidatesInBox(queryText, publicList) {
+    const box = document.getElementById('endPoiSuggestBox');
+    if (!box || !Array.isArray(publicList) || publicList.length === 0) return;
+    poiCandidatesMap.end = publicList;
+    const headerHtml = `
+      <div class="flex items-center justify-between text-[11px] font-black text-slate-400 px-1 pb-1 border-b border-slate-700/70">
+        <span>🌐 公開圖資搜尋「${esc(queryText)}」（共 ${publicList.length} 筆）</span>
+        <button type="button" onclick="hideAllPoiSuggestBoxes()" class="text-slate-400 hover:text-white">收合 ▴</button>
+      </div>
+    `;
+    const itemsHtml = publicList.map((c, idx) => {
+      const distTag = (typeof c._distMeters === 'number' && isFinite(c._distMeters) && c._distMeters < 8000000)
+        ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-black shrink-0">📏 距 ${c._distMeters < 1000 ? Math.round(c._distMeters) + ' m' : (c._distMeters / 1000).toFixed(1) + ' km'}</span>`
+        : '';
+      const coordBadge = (typeof c.lat === 'number' && typeof c.lon === 'number' && !isNaN(c.lat))
+        ? '<span class="text-[10px] text-emerald-500 font-bold shrink-0">🎯 精準座標</span>'
+        : '';
+      return `
+        <div class="w-full p-2.5 rounded-xl bg-[#151e32] hover:bg-slate-800 border border-slate-700/70 transition flex items-center justify-between gap-2">
+          <button type="button" onclick="selectPoiCandidate('end', ${idx})" class="flex-1 min-w-0 text-left space-y-1 active:scale-[0.99]">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="poi-tag-sky px-1.5 py-0.5 rounded bg-sky-500/25 text-sky-300 text-[10px] font-black shrink-0">🌐 公開搜尋</span>
+              <span class="font-black text-sm text-slate-100 truncate">${esc(c.title)}</span>
+            </div>
+            ${(coordBadge || distTag) ? `<div class="flex items-center gap-2 pl-0.5">${distTag}${coordBadge}</div>` : ''}
+            <div class="text-[11px] text-slate-300 leading-snug break-all pl-0.5">📍 ${esc(c.addr)}</div>
+          </button>
+          <button type="button" onclick="editPoiCandidateAddress('end', ${idx})" class="poi-edit-btn px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-black text-amber-300 whitespace-nowrap shrink-0 active:scale-95">
+            ✏️ 補門牌
+          </button>
+        </div>
+      `;
+    }).join('');
+    box.innerHTML = headerHtml + itemsHtml;
+    box.classList.remove('hidden');
   }
 
   function onEndAddrManualInput() {
@@ -1306,6 +1485,40 @@
     syncRouteDraftToStorage();
     triggerPoiSuggest('end');
     refreshUI();
+
+    if (endPublicSearchTimer) clearTimeout(endPublicSearchTimer);
+    const endInp = document.getElementById('inputEndAddr');
+    const typed = (endInp?.value || '').trim();
+    const looksLikeFullHouseAddr = /(縣|市).*(區|鄉|鎮|市).*(路|街|大道|段).*\d+號/.test(typed);
+    if (!typed || typed.length < 2 || looksLikeFullHouseAddr) return;
+
+    endPublicSearchTimer = setTimeout(async () => {
+      const curInp = document.getElementById('inputEndAddr');
+      const latest = (curInp?.value || '').trim();
+      if (!latest || latest !== typed) return;
+
+      // 若本機/共享地標已有精準命中，不覆蓋
+      const localHits = buildRouteCandidatesFromQuery('end', latest);
+      if (localHits.length > 0) return;
+
+      const results = await queryPublicCompanyCandidates(latest);
+      if (!results.length) return;
+
+      const latestCheck = (document.getElementById('inputEndAddr')?.value || '').trim();
+      if (latestCheck !== latest) return;
+
+      const autoKey = `${latest}=>${results[0].addr}`;
+      const isSingleClearMatch =
+        results.length === 1 ||
+        (results[0].title && results[0].title.includes(latest) && latest.length >= 3 && results.length <= 2);
+
+      if (isSingleClearMatch && lastEndAutoFilledKey !== autoKey) {
+        lastEndAutoFilledKey = autoKey;
+        applyPublicEndResult(latest, results[0], true);
+      } else {
+        renderEndPublicCandidatesInBox(latest, results);
+      }
+    }, 450);
   }
 
   function onRouteInputFocus(which) {
@@ -1346,7 +1559,11 @@
         candidates.push({ title: name || addr, addr: addr || name, lat: p.lat, lon: p.lon, source: 'shared', rawQuery: q });
       }
     });
-
+    (appState.companyCache || []).forEach(c => {
+      if ((c.alias || '').toLowerCase().includes(q) || (c.addr || '').toLowerCase().includes(q)) {
+        candidates.push({ title: c.alias, addr: c.addr, lat: c.lat, lon: c.lon, source: 'memory', rawQuery: q });
+      }
+    });
     (appState.landmarks || []).forEach(l => {
       const name = typeof l === 'string' ? l : l.name;
       const addr = typeof l === 'string' ? l : l.addr;
@@ -1355,16 +1572,6 @@
       }
     });
 
-    // 改進：依距離排序（有座標的排前面，距離近的優先）
-    const activeRef2 = lastSmoothPoint || boundStartGpsCoords;
-    candidates.forEach(c => {
-      if (typeof c._distMeters !== 'number') {
-        c._distMeters = (activeRef2 && typeof c.lat === 'number' && typeof c.lon === 'number')
-          ? haversineMeters(activeRef2.lat, activeRef2.lon, c.lat, c.lon)
-          : 9999999;
-      }
-    });
-    candidates.sort((a, b) => a._distMeters - b._distMeters);
     const list = candidates.slice(0, 8);
     poiCandidatesMap[which] = list;
     if (list.length === 0) {
@@ -1438,14 +1645,9 @@
     if (inp) inp.value = pureAddr;
     if (which === 'start') {
       boundStartGpsCoords = hasCoords ? { lat: item.lat, lon: item.lon } : null;
-      startNavTarget = hasCoords
-        ? { exact: true, lat: item.lat, lon: item.lon, address: pureAddr }
-        : { exact: false, address: pureAddr };
+      boundStartResolvedAddr = '';
     } else {
       boundEndGpsCoords = hasCoords ? { lat: item.lat, lon: item.lon } : null;
-      endNavTarget = hasCoords
-        ? { exact: true, lat: item.lat, lon: item.lon, address: pureAddr }
-        : { exact: false, address: pureAddr };
     }
     syncRouteDraftToStorage({ lastSearchWhich: '', lastSearchQuery: '' });
     refreshUI();
@@ -1466,9 +1668,16 @@
       if (inp) inp.value = editedAddr;
       if (which === 'start') boundStartGpsCoords = null;
       else boundEndGpsCoords = null;
+      if (labelName && labelName !== editedAddr) {
+        rememberCompanyMapping(labelName, editedAddr, null, null);
+      }
+      const cleanRawQ = String(item.rawQuery || '').replace(/[（(][^()（）]+[)）]$/, '').trim();
+      if (cleanRawQ && cleanRawQ !== labelName && cleanRawQ !== editedAddr) {
+        rememberCompanyMapping(cleanRawQ, editedAddr, null, null);
+      }
       syncRouteDraftToStorage({ lastSearchWhich: '', lastSearchQuery: '' });
       refreshUI();
-      toast(`✅ 已補齊門牌「${labelName}」：${editedAddr}`);
+      toast(`✅ 已補齊門牌並記住「${labelName}」：${editedAddr}`);
     });
   }
 
@@ -1632,8 +1841,12 @@
     const endPosEl = document.getElementById('meterEndPosText');
     const startVal = document.getElementById('inputStartAddr')?.value.trim() || '';
     const endVal = document.getElementById('inputEndAddr')?.value.trim() || '';
+    const isStartCoord = /^-?\d+\.\d+\s*,\s*-?\d+\.\d+$/.test(startVal);
+    const displayStartAddr = (isStartCoord && boundStartResolvedAddr)
+      ? boundStartResolvedAddr
+      : (isStartCoord ? (detectedRoadName || '地址反查中...') : (startVal || detectedRoadName || '尚未定位'));
     if (currPosEl) currPosEl.textContent = detectedRoadName || '等待定位中...';
-    if (startPosEl) startPosEl.textContent = (m.running && m.tripStartAddr) ? m.tripStartAddr : (startVal || detectedRoadName || '尚未定位');
+    if (startPosEl) startPosEl.textContent = (m.running && m.tripStartAddr) ? m.tripStartAddr : displayStartAddr;
     if (endPosEl) endPosEl.textContent = endVal || '尚未設定';
 
     const tollEl = document.getElementById('tollDisplayVal');
@@ -1721,26 +1934,14 @@
     const now = new Date();
     m.tripStartTime = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     const startInput = document.getElementById('inputStartAddr').value.trim();
-    // 優先使用輸入框的值；若為空，嘗試用當前 GPS 逆地址解析取得準確起點
-    if (startInput) {
-      m.tripStartAddr = startInput;
-    } else if (lastSmoothPoint) {
-      // 先用已知路名鎖定，再非同步補全門牌
-      m.tripStartAddr = detectedRoadName || '現場上車';
-      (async () => {
-        try {
-          const revLabel = await reverseGeocodeLabel(lastSmoothPoint.lat, lastSmoothPoint.lon);
-          if (revLabel && m.running) {
-            m.tripStartAddr = revLabel;
-            document.getElementById('inputStartAddr').value = revLabel;
-            boundStartGpsCoords = { lat: lastSmoothPoint.lat, lon: lastSmoothPoint.lon };
-            syncRouteDraftToStorage();
-            refreshUI();
-          }
-        } catch (e) {}
-      })();
-    } else {
-      m.tripStartAddr = '現場上車';
+    const isCoordText = /^-?\d+\.\d+\s*,\s*-?\d+\.\d+$/.test(startInput);
+    m.tripStartAddr = (isCoordText && boundStartResolvedAddr)
+      ? boundStartResolvedAddr
+      : (startInput || detectedRoadName || '現場上車');
+    if (isCoordText && !boundStartResolvedAddr && boundStartGpsCoords) {
+      resolveCoordToReceiptAddress(boundStartGpsCoords.lat, boundStartGpsCoords.lon).then(addr => {
+        if (addr) applyResolvedStartAddrToActiveTrip(addr);
+      });
     }
     lastSmoothPoint = null;
     kalmanState = null;
@@ -1885,7 +2086,13 @@
       }
     });
 
-
+    (appState.companyCache || []).forEach(c => {
+      if ((c.alias || '').toLowerCase().includes(q) || (c.addr || '').toLowerCase().includes(q)) {
+        const hasCoord = typeof c.lat === 'number' && typeof c.lon === 'number' && !isNaN(c.lat);
+        const distM = (activeRef && hasCoord) ? haversineMeters(activeRef.lat, activeRef.lon, c.lat, c.lon) : 9999999;
+        candidates.push({ title: c.alias, addr: c.addr, lat: c.lat, lon: c.lon, source: 'memory', rawQuery: q, _distMeters: distM });
+      }
+    });
 
     (appState.landmarks || []).forEach(l => {
       const name = typeof l === 'string' ? l : l.name;
@@ -1980,12 +2187,12 @@
     const now = new Date();
     const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const timeStr = `${dateStr} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const startInput = document.getElementById('inputStartAddr').value.trim();
     const endInput = document.getElementById('inputEndAddr').value.trim();
-
-    // 保存本次行程的終點資訊，供結算後行動提示使用
-    const lastEndText = endInput || detectedRoadName || '現場下車';
-    const lastEndCoords = boundEndGpsCoords || targetEndCoords || null;
-    const lastStartAddr = appState.meter.tripStartAddr || detectedRoadName || '現場上車';
+    const rawStartForRec = appState.meter.tripStartAddr || startInput || detectedRoadName || '現場上車';
+    const recStartAddr = (/^-?\d+\.\d+\s*,\s*-?\d+\.\d+$/.test(rawStartForRec) && boundStartResolvedAddr)
+      ? boundStartResolvedAddr
+      : rawStartForRec;
 
     const rec = {
       id: Date.now(),
@@ -1994,8 +2201,8 @@
       dateStr,
       monthStr: dateStr.slice(0, 7),
       yearStr: dateStr.slice(0, 4),
-      start: lastStartAddr,
-      end: lastEndText,
+      start: recStartAddr,
+      end: endInput || detectedRoadName || '現場下車',
       distKm: Number((appState.meter.distMeters / 1000).toFixed(2)),
       meterFare: f.meterFare,
       tollFee: finalToll,
@@ -2018,7 +2225,6 @@
     appState.meter.targetTripMeters = 0;
     targetEndCoords = null;
     boundEndGpsCoords = null;
-    endNavTarget = null;
     document.getElementById('inputEndAddr').value = '';
     syncRouteDraftToStorage({ endAddr: '', endCoords: null, lastSearchWhich: '', lastSearchQuery: '' });
     const estBox = document.getElementById('estimateResultBox');
@@ -2032,23 +2238,6 @@
     if (appState.settings.autoReceipt === 'on') {
       openReceiptModal(rec);
     }
-
-    // 顯示結算後行動提示（回程、加入常用點）
-    _postCheckoutEndText = lastEndText;
-    _postCheckoutEndCoords = lastEndCoords;
-    _postCheckoutStartAddr = lastStartAddr;
-    const labelEl = document.getElementById('postCheckoutEndLabel');
-    if (labelEl) labelEl.textContent = `本次終點：${lastEndText}`;
-    // 若終點已存在常用點則隱藏加入按鈕
-    const saveBtn = document.getElementById('btnSaveLandmarkFromEnd');
-    if (saveBtn) {
-      const alreadySaved = (appState.landmarks || []).some(l => {
-        const a = typeof l === 'string' ? l : (l.addr || l.name);
-        return a === lastEndText;
-      });
-      saveBtn.classList.toggle('hidden', alreadySaved || !lastEndText || lastEndText === '現場下車');
-    }
-    document.getElementById('postCheckoutModal')?.classList.remove('hidden');
   }
 
   function handleGpsSuccess(pos) {
@@ -2155,16 +2344,32 @@
   let rawBtPayload = '';
   let currentReceiptData = null;
 
-  function openReceiptModal(rec) {
+  async function openReceiptModal(rec) {
     const s = appState.settings;
     const upTime = rec.startTime || rec.time;
     const downTime = rec.time;
+    let displayStart = rec.start || '';
+    const coordMatch = displayStart.match(/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/);
+    if (coordMatch) {
+      const latNum = parseFloat(coordMatch[1]);
+      const lonNum = parseFloat(coordMatch[2]);
+      const resolved = boundStartResolvedAddr || await resolveCoordToReceiptAddress(latNum, lonNum);
+      if (resolved) {
+        displayStart = resolved;
+        rec.start = resolved;
+        const idx = appState.records.findIndex(x => x.id === rec.id);
+        if (idx >= 0) {
+          appState.records[idx].start = resolved;
+          saveAppState();
+        }
+      }
+    }
     currentReceiptData = {
       fleet: s.fleet || '計程助手車隊',
       plate: s.plate || 'TDX-8888',
       upTime,
       downTime,
-      start: rec.start || '',
+      start: displayStart,
       end: rec.end || '',
       distKm: Number(rec.distKm || 0).toFixed(2),
       meterFare: Number(rec.meterFare || 0),
@@ -2179,7 +2384,7 @@
       <div style="display:flex; justify-content:space-between;"><span>車號：</span><span>${esc(s.plate)}</span></div>
       <div style="display:flex; justify-content:space-between;"><span>上車：</span><span>${esc(upTime)}</span></div>
       <div style="display:flex; justify-content:space-between;"><span>下車：</span><span>${esc(downTime)}</span></div>
-      <div style="margin-top:2px;"><span>起點：</span><span>${esc(rec.start)}</span></div>
+      <div style="margin-top:2px;"><span>起點：</span><span>${esc(displayStart)}</span></div>
       <div><span>終點：</span><span>${esc(rec.end)}</span></div>
       <div style="display:flex; justify-content:space-between;"><span>里程：</span><span>${rec.distKm.toFixed(2)} km</span></div>
       <div style="border-top:1px dashed #000; margin:4px 0;"></div>
@@ -2194,7 +2399,7 @@
     `;
     rawBtPayload =
       `${s.fleet}\n乘車收據明細\n--------------------------------\n` +
-      `車號：${s.plate}\n上車：${upTime}\n下車：${downTime}\n起點：${rec.start}\n終點：${rec.end}\n里程：${rec.distKm.toFixed(2)} km\n` +
+      `車號：${s.plate}\n上車：${upTime}\n下車：${downTime}\n起點：${displayStart}\n終點：${rec.end}\n里程：${rec.distKm.toFixed(2)} km\n` +
       `--------------------------------\n跳錶車資：$${rec.meterFare}\n` +
       (rec.tollFee > 0 ? `國道通行費：$${rec.tollFee}\n` : '') +
       `實收車資：NT$ ${rec.finalFare}\n--------------------------------\n${s.driver}\n謝謝搭乘，祝您旅途愉快！\n\n\n`;
@@ -2825,12 +3030,11 @@
         ? 'py-2.5 px-2 rounded-2xl bg-emerald-600 border border-emerald-400 text-white text-xs sm:text-sm font-black shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95'
         : 'py-2.5 px-2 rounded-2xl bg-[#1e293b] border border-slate-700 text-slate-300 text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 transition active:scale-95';
     }
-    const endVal = document.getElementById('inputEndAddr')?.value.trim() || '';
-    if (endVal) {
-      estimateFare();
-    } else {
-      toast(routePreference === 'local' ? '🛣️ 已切換為「走平面（避開國道）」' : '🚄 已切換為「高速優先」');
-    }
+    toast(routePreference === 'local'
+      ? '🛣️ 已切換「走平面」；正在降低高速道路偏好並重新試算'
+      : '🚄 已切換「高速優先」；正在提高高速道路偏好並重新試算');
+    const endText = document.getElementById('inputEndAddr')?.value.trim() || '';
+    if (endText) estimateFare();
   }
 
   function applyAddressTipCollapseUI() {
@@ -2857,15 +3061,11 @@
     const tmpCoord = boundStartGpsCoords;
     boundStartGpsCoords = boundEndGpsCoords;
     boundEndGpsCoords = tmpCoord;
+    boundStartResolvedAddr = '';
     hideAllPoiSuggestBoxes();
     syncRouteDraftToStorage({ lastSearchWhich: '', lastSearchQuery: '' });
     refreshUI();
     toast('已互換起點與終點');
-    // 改進：若試算結果框已顯示，自動重新試算
-    const estBox = document.getElementById('estimateResultBox');
-    if (estBox && !estBox.classList.contains('hidden')) {
-      estimateFare();
-    }
   }
 
   function clearRouteInputs() {
@@ -2880,7 +3080,6 @@
     appState.meter.targetTripMeters = 0;
     targetEndCoords = null;
     boundEndGpsCoords = null;
-    endNavTarget = null;
     hideAllPoiSuggestBoxes();
     syncRouteDraftToStorage({ endAddr: '', endCoords: null, lastSearchWhich: '', lastSearchQuery: '' });
     refreshUI();
@@ -2903,10 +3102,14 @@
       }
       const coordText = `${lastSmoothPoint.lat.toFixed(5)}, ${lastSmoothPoint.lon.toFixed(5)}`;
       boundStartGpsCoords = { lat: lastSmoothPoint.lat, lon: lastSmoothPoint.lon };
+      boundStartResolvedAddr = '';
       startInp.value = coordText;
       syncRouteDraftToStorage({ lastSearchWhich: '', lastSearchQuery: '' });
       refreshUI();
       toast('已帶入目前座標（門牌未建檔時以座標最準）');
+      resolveCoordToReceiptAddress(lastSmoothPoint.lat, lastSmoothPoint.lon).then(addr => {
+        if (addr) applyResolvedStartAddrToActiveTrip(addr);
+      });
       return;
     }
 
@@ -2936,9 +3139,36 @@
     );
   }
 
+  let boundStartResolvedAddr = '';
+
+  async function resolveCoordToReceiptAddress(lat, lon) {
+    if (typeof lat !== 'number' || typeof lon !== 'number' || isNaN(lat) || isNaN(lon)) return '';
+    try {
+      const label = await reverseGeocodeLabel(lat, lon);
+      const clean = sanitizeTaiwanAddress(label || '');
+      if (clean && !/[A-Za-z]{4,}/.test(clean)) return clean;
+    } catch (e) {}
+    return '';
+  }
+
+  function applyResolvedStartAddrToActiveTrip(addr) {
+    const clean = sanitizeTaiwanAddress(addr || '');
+    if (!clean || /^-?\d+\.\d+\s*,\s*-?\d+\.\d+$/.test(clean)) return;
+    boundStartResolvedAddr = clean;
+    if (appState.meter && appState.meter.running) {
+      const curStart = String(appState.meter.tripStartAddr || '').trim();
+      if (!curStart || /^-?\d+\.\d+\s*,\s*-?\d+\.\d+$/.test(curStart) || curStart === '現場上車') {
+        appState.meter.tripStartAddr = clean;
+        saveAppState();
+      }
+    }
+    refreshUI();
+  }
+
   function fillCurrentCoordinates() {
     const startInp = document.getElementById('inputStartAddr');
     hideAllPoiSuggestBoxes();
+    boundStartResolvedAddr = '';
     if (lastSmoothPoint) {
       const coordText = `${lastSmoothPoint.lat.toFixed(5)}, ${lastSmoothPoint.lon.toFixed(5)}`;
       boundStartGpsCoords = { lat: lastSmoothPoint.lat, lon: lastSmoothPoint.lon };
@@ -2946,6 +3176,9 @@
       syncRouteDraftToStorage({ lastSearchWhich: '', lastSearchQuery: '' });
       refreshUI();
       toast(`📌 已帶入座標：${coordText}`);
+      resolveCoordToReceiptAddress(lastSmoothPoint.lat, lastSmoothPoint.lon).then(addr => {
+        if (addr) applyResolvedStartAddrToActiveTrip(addr);
+      });
       return;
     }
     if (!('geolocation' in navigator)) {
@@ -2964,6 +3197,9 @@
         syncRouteDraftToStorage({ lastSearchWhich: '', lastSearchQuery: '' });
         refreshUI();
         toast(`📌 已帶入座標：${coordText}`);
+        resolveCoordToReceiptAddress(lat, lon).then(addr => {
+          if (addr) applyResolvedStartAddrToActiveTrip(addr);
+        });
       },
       err => {
         if (err && err.code === 1) gpsPermissionDenied = true;
@@ -2978,28 +3214,28 @@
     if (lat < 21.8 || lat > 25.4 || lon < 119.9 || lon > 122.1) return false;
     const s = String(addrStr || '');
     const distCenters = [
-      { k: '新莊', lat: 25.0359, lon: 121.4504, maxKm: 14 },
-      { k: '三峽', lat: 24.9333, lon: 121.3694, maxKm: 20 },
-      { k: '樹林', lat: 24.9912, lon: 121.4205, maxKm: 15 },
-      { k: '鶯歌', lat: 24.9554, lon: 121.3547, maxKm: 14 },
-      { k: '土城', lat: 24.9722, lon: 121.4433, maxKm: 14 },
-      { k: '板橋', lat: 25.0143, lon: 121.4638, maxKm: 12 },
-      { k: '中和', lat: 24.9993, lon: 121.4988, maxKm: 12 },
-      { k: '永和', lat: 25.0080, lon: 121.5158, maxKm: 10 },
-      { k: '新店', lat: 24.9675, lon: 121.5417, maxKm: 22 },
-      { k: '三重', lat: 25.0615, lon: 121.4881, maxKm: 12 },
-      { k: '蘆洲', lat: 25.0849, lon: 121.4737, maxKm: 12 },
-      { k: '五股', lat: 25.0827, lon: 121.4381, maxKm: 14 },
-      { k: '泰山', lat: 25.0588, lon: 121.4308, maxKm: 12 },
-      { k: '林口', lat: 25.0775, lon: 121.3916, maxKm: 16 },
-      { k: '淡水', lat: 25.1695, lon: 121.4458, maxKm: 18 },
-      { k: '汐止', lat: 25.0621, lon: 121.6416, maxKm: 16 },
-      { k: '桃園', lat: 24.9936, lon: 121.3010, maxKm: 35 },
-      { k: '台中', lat: 24.1477, lon: 120.6736, maxKm: 45 },
-      { k: '臺中', lat: 24.1477, lon: 120.6736, maxKm: 45 },
-      { k: '台南', lat: 22.9997, lon: 120.2270, maxKm: 45 },
-      { k: '臺南', lat: 22.9997, lon: 120.2270, maxKm: 45 },
-      { k: '高雄', lat: 22.6273, lon: 120.3014, maxKm: 45 }
+      { k: '新莊', lat: 25.0359, lon: 121.4504, maxKm: 7 },
+      { k: '三峽', lat: 24.9333, lon: 121.3694, maxKm: 12 },
+      { k: '樹林', lat: 24.9912, lon: 121.4205, maxKm: 9 },
+      { k: '鶯歌', lat: 24.9554, lon: 121.3547, maxKm: 8 },
+      { k: '土城', lat: 24.9722, lon: 121.4433, maxKm: 8 },
+      { k: '板橋', lat: 25.0143, lon: 121.4638, maxKm: 7 },
+      { k: '中和', lat: 24.9993, lon: 121.4988, maxKm: 7 },
+      { k: '永和', lat: 25.0080, lon: 121.5158, maxKm: 5 },
+      { k: '新店', lat: 24.9675, lon: 121.5417, maxKm: 12 },
+      { k: '三重', lat: 25.0615, lon: 121.4881, maxKm: 7 },
+      { k: '蘆洲', lat: 25.0849, lon: 121.4737, maxKm: 6 },
+      { k: '五股', lat: 25.0827, lon: 121.4381, maxKm: 9 },
+      { k: '泰山', lat: 25.0588, lon: 121.4308, maxKm: 7 },
+      { k: '林口', lat: 25.0775, lon: 121.3916, maxKm: 10 },
+      { k: '淡水', lat: 25.1695, lon: 121.4458, maxKm: 12 },
+      { k: '汐止', lat: 25.0621, lon: 121.6416, maxKm: 10 },
+      { k: '桃園', lat: 24.9936, lon: 121.3010, maxKm: 25 },
+      { k: '台中', lat: 24.1477, lon: 120.6736, maxKm: 35 },
+      { k: '臺中', lat: 24.1477, lon: 120.6736, maxKm: 35 },
+      { k: '台南', lat: 22.9997, lon: 120.2270, maxKm: 35 },
+      { k: '臺南', lat: 22.9997, lon: 120.2270, maxKm: 35 },
+      { k: '高雄', lat: 22.6273, lon: 120.3014, maxKm: 35 }
     ];
     for (const dc of distCenters) {
       if (s.includes(dc.k)) {
@@ -3018,7 +3254,8 @@
 
     // 1. 優先比對車隊共享雲端地標庫與本機記憶地址（秒抓精準座標，免受免費圖資漏門牌影響）
     const allSavedPois = [
-      ...(sharedPoisList || []).map(p => ({ alias: p.name, addr: p.addr, lat: p.lat, lon: p.lon }))
+      ...(sharedPoisList || []).map(p => ({ alias: p.name, addr: p.addr, lat: p.lat, lon: p.lon })),
+      ...(appState.companyCache || [])
     ];
     const hitSaved = allSavedPois.find(x => {
       const a1 = sanitizeTaiwanAddress(x.alias || '');
@@ -3026,7 +3263,7 @@
       return (a1 && (a1 === norm || norm.includes(a1))) || (a2 && (a2 === norm || norm.includes(a2) || a2.includes(norm)));
     });
     if (hitSaved && isValidCoordForTaiwanAddr(hitSaved.addr || raw, hitSaved.lat, hitSaved.lon)) {
-      return { lat: hitSaved.lat, lon: hitSaved.lon, label: hitSaved.addr || raw, exact: true };
+      return { lat: hitSaved.lat, lon: hitSaved.lon, label: hitSaved.addr || raw };
     }
 
     const atMatch = raw.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
@@ -3037,8 +3274,7 @@
       return {
         lat: Number(pickedCoord[1]),
         lon: Number(pickedCoord[2]),
-        label: raw.startsWith('http') ? `${Number(pickedCoord[1]).toFixed(5)}, ${Number(pickedCoord[2]).toFixed(5)}` : raw,
-        exact: true
+        label: raw.startsWith('http') ? `${Number(pickedCoord[1]).toFixed(5)}, ${Number(pickedCoord[2]).toFixed(5)}` : raw
       };
     }
 
@@ -3105,7 +3341,7 @@
 
     const hitKnown = knownPlaces.find(p => p.keys.some(k => norm === k || norm.includes(k)));
     if (hitKnown && norm.length <= hitKnown.label.length + 3) {
-      return { lat: hitKnown.lat, lon: hitKnown.lon, label: hitKnown.label, exact: true };
+      return { lat: hitKnown.lat, lon: hitKnown.lon, label: hitKnown.label };
     }
 
     const taiToTai = str => String(str || '').replace(/台/g, '臺');
@@ -3268,13 +3504,11 @@
         (a.dist - b.dist)
       );
       const best = exactHits[0];
-      const isExactHouse = Boolean(best.isHouse && best.numDiff <= 15);
       return {
         lat: best.lat,
         lon: best.lon,
         label: raw,
-        exact: isExactHouse,
-        streetFallback: (!isExactHouse && /\d+號/.test(norm) && strippedHouse) ? strippedHouse : ''
+        streetFallback: (!(best.isHouse && best.numDiff <= 25) && /\d+號/.test(norm) && strippedHouse) ? strippedHouse : ''
       };
     }
 
@@ -3304,7 +3538,6 @@
         lat: best.lat,
         lon: best.lon,
         label: raw,
-        exact: false,
         streetFallback: (/\d+號/.test(norm) && strippedHouse) ? strippedHouse : ''
       };
     }
@@ -3328,7 +3561,6 @@
         lat: hitRoadAnchor.lat,
         lon: hitRoadAnchor.lon,
         label: raw,
-        exact: false,
         streetFallback: strippedHouse || `${districtTag}${hitRoadAnchor.name}`
       };
     }
@@ -3361,7 +3593,7 @@
             }
           }
           if (!isNaN(tLat) && !isNaN(tLon) && isValidCoordForTaiwanAddr(norm, tLat, tLon)) {
-            return { lat: tLat, lon: tLon, label: raw, exact: true };
+            return { lat: tLat, lon: tLon, label: raw };
           }
         }
       } catch (_) {
@@ -3378,7 +3610,7 @@
           : arr;
         if (validArr.length > 0) {
           const picked = validArr[0];
-          return { lat: Number(picked.lat), lon: Number(picked.lon), label: raw, exact: false, areaFallbackLabel: q };
+          return { lat: Number(picked.lat), lon: Number(picked.lon), label: raw, areaFallbackLabel: q };
         }
       }
     }
@@ -3507,7 +3739,7 @@
     ];
     const matchedArea = areaFallback.find(c => c.keys.some(k => norm.includes(k)));
     if (matchedArea) {
-      return { lat: matchedArea.lat, lon: matchedArea.lon, label: raw, exact: false, areaFallbackLabel: matchedArea.name };
+      return { lat: matchedArea.lat, lon: matchedArea.lon, label: raw, areaFallbackLabel: matchedArea.name };
     }
 
     return null;
@@ -3534,17 +3766,10 @@
 
     try {
       let startCoords = null;
-      const cleanStartAddr = sanitizeTaiwanAddress(startText) || startText;
       if (boundStartGpsCoords && typeof boundStartGpsCoords.lat === 'number') {
-        startCoords = { lat: boundStartGpsCoords.lat, lon: boundStartGpsCoords.lon, label: startText || detectedRoadName || '目前位置', exact: true };
-        startNavTarget = { exact: true, lat: boundStartGpsCoords.lat, lon: boundStartGpsCoords.lon, address: cleanStartAddr };
+        startCoords = { lat: boundStartGpsCoords.lat, lon: boundStartGpsCoords.lon, label: startText || detectedRoadName || '目前位置' };
       } else if (startText) {
         startCoords = await geocodeAddress(startText);
-        if (startCoords && startCoords.exact === true && typeof startCoords.lat === 'number' && typeof startCoords.lon === 'number') {
-          startNavTarget = { exact: true, lat: startCoords.lat, lon: startCoords.lon, address: cleanStartAddr };
-        } else {
-          startNavTarget = { exact: false, address: cleanStartAddr };
-        }
       } else {
         if ('geolocation' in navigator) {
           try {
@@ -3564,50 +3789,19 @@
         return;
       }
 
-      const cleanEndAddr = sanitizeTaiwanAddress(endText) || endText;
       let endCoords = null;
       if (boundEndGpsCoords && typeof boundEndGpsCoords.lat === 'number') {
-        endCoords = { lat: boundEndGpsCoords.lat, lon: boundEndGpsCoords.lon, label: cleanEndAddr, exact: true };
+        endCoords = { lat: boundEndGpsCoords.lat, lon: boundEndGpsCoords.lon, label: endText };
       } else {
-        endCoords = await geocodeAddress(cleanEndAddr);
+        endCoords = await geocodeAddress(endText);
       }
 
       if (!endCoords) {
-        // 改進：解析失敗時嘗試以 knownPlaces 關鍵字模糊匹配後繼續試算
-        const normEnd = sanitizeTaiwanAddress(endText);
-        const fallbackHit = (() => {
-          // 嘗試 areaFallback 中心點
-          const areaFallback2 = [
-            { keys: ['台北', '臺北', '北車'], lat: 25.0330, lon: 121.5654, label: '台北市區' },
-            { keys: ['板橋'], lat: 25.0143, lon: 121.4638, label: '板橋區' },
-            { keys: ['三峽'], lat: 24.9333, lon: 121.3694, label: '三峽區' },
-            { keys: ['桃園機場', '桃機'], lat: 25.0806, lon: 121.2407, label: '桃園國際機場' },
-          ];
-          return areaFallback2.find(a => a.keys.some(k => normEnd.includes(k)));
-        })();
-        if (fallbackHit) {
-          endCoords = { lat: fallbackHit.lat, lon: fallbackHit.lon, label: endText, areaFallbackLabel: fallbackHit.label };
-        } else {
-          if (resBox) resBox.innerHTML = '<div class="text-rose-400 font-bold">⚠️ 免費圖資查無此終點地址，建議直接按下方「🚕 導航並跳錶」由 Google 地圖精準導航。<br><span class="text-slate-400 text-[11px]">提示：可嘗試輸入更完整的地址（含縣市區）或使用「📌 座標」方式帶入。</span></div>';
-          return;
-        }
+        if (resBox) resBox.innerHTML = '<div class="text-rose-400 font-bold">⚠️ 免費圖資查無此終點地址，建議直接按下方「🚕 導航並跳錶」由 Google 地圖精準導航。</div>';
+        return;
       }
 
-      const hasExactEndCoord = Boolean(
-        endCoords &&
-        endCoords.exact === true &&
-        typeof endCoords.lat === 'number' &&
-        typeof endCoords.lon === 'number' &&
-        !isNaN(endCoords.lat) &&
-        !isNaN(endCoords.lon)
-      );
-      if (hasExactEndCoord) {
-        targetEndCoords = { lat: endCoords.lat, lon: endCoords.lon };
-        endNavTarget = { exact: true, lat: endCoords.lat, lon: endCoords.lon, address: cleanEndAddr };
-      } else {
-        targetEndCoords = null;
-        endNavTarget = { exact: false, address: cleanEndAddr };
-      }
+      targetEndCoords = { lat: endCoords.lat, lon: endCoords.lon };
       let distKm = 0;
       let durMin = 0;
       let usedStraightEstimate = false;
@@ -3642,69 +3836,112 @@
 
       try {
         const isLocalPref = routePreference === 'local';
-        const routeEndpoints = isLocalPref
-          ? [
-              `https://router.project-osrm.org/route/v1/driving/${startCoords.lon},${startCoords.lat};${endCoords.lon},${endCoords.lat}?overview=false&steps=true&alternatives=3&exclude=motorway`,
-              `https://router.project-osrm.org/route/v1/driving/${startCoords.lon},${startCoords.lat};${endCoords.lon},${endCoords.lat}?overview=false&steps=true&alternatives=3`,
-              `https://routing.openstreetmap.de/routed-car/route/v1/driving/${startCoords.lon},${startCoords.lat};${endCoords.lon},${endCoords.lat}?overview=false&steps=true&alternatives=2`
-            ]
-          : [
-              `https://router.project-osrm.org/route/v1/driving/${startCoords.lon},${startCoords.lat};${endCoords.lon},${endCoords.lat}?overview=false&steps=true&alternatives=3`,
-              `https://routing.openstreetmap.de/routed-car/route/v1/driving/${startCoords.lon},${startCoords.lat};${endCoords.lon},${endCoords.lat}?overview=false&steps=true&alternatives=2`
-            ];
+        // 使用 Valhalla 的道路偏好參數分別規劃兩條路線：
+        // 高速優先提高 use_highways/use_tolls；走平面則降低兩者並偏重較短距離。
+        // 這與只在 OSRM 回傳的少量 alternatives 中挑選不同，能真正改變路徑成本模型。
+        const valhallaPayload = {
+          locations: [
+            { lat: startCoords.lat, lon: startCoords.lon },
+            { lat: endCoords.lat, lon: endCoords.lon }
+          ],
+          costing: 'auto',
+          costing_options: {
+            auto: isLocalPref
+              ? { use_highways: 0.0, use_tolls: 0.0, use_distance: 0.85 }
+              : { use_highways: 1.0, use_tolls: 1.0, use_distance: 0.0 }
+          },
+          units: 'km',
+          language: 'zh-TW',
+          directions_options: { units: 'kilometers' }
+        };
+        const routeCtrl = new AbortController();
+        const routeTid = setTimeout(() => routeCtrl.abort(), 10000);
+        try {
+          const resp = await fetch('https://valhalla1.openstreetmap.de/route', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(valhallaPayload),
+            signal: routeCtrl.signal
+          });
+          clearTimeout(routeTid);
+          if (resp.ok) {
+            const data = await resp.json();
+            const trip = data && data.trip;
+            const summary = trip && trip.summary;
+            const lengthKm = Number(summary && summary.length);
+            const seconds = Number(summary && summary.time);
+            if (Number.isFinite(lengthKm) && lengthKm > 0 && Number.isFinite(seconds) && seconds > 0) {
+              distKm = lengthKm;
+              durMin = Math.max(1, Math.round(seconds / 60));
+              const maneuvers = (trip.legs || []).flatMap(leg => leg.maneuvers || []);
+              let namedFreewayKm = 0;
+              let namedExpresswayKm = 0;
+              maneuvers.forEach(m => {
+                const names = Array.isArray(m.street_names) ? m.street_names.join(' ') : String(m.street_name || '');
+                const roadInfo = `${names} ${m.instruction || ''}`;
+                const km = Number(m.length) || 0;
+                if (/(國道|國[1234568]|中山高|福爾摩沙高|蔣渭水高|五楊|汐五|Freeway|National Highway)/i.test(roadInfo)) {
+                  namedFreewayKm += km;
+                } else if (/(台61|台62|台64|台65|台66|台68|台72|台74|台76|台78|台82|台84|台86|台88|快速公路|快速道路|高架|市民大道|建國|新生|環河|水源|堤頂|環東)/i.test(roadInfo)) {
+                  namedExpresswayKm += km;
+                }
+              });
+              estFreewayKm = namedFreewayKm;
+              routeUsesTollFreeway = namedFreewayKm > 0.3;
+              routeUsesExpressway = namedExpresswayKm > 0.3;
+            }
+          }
+        } catch (valhallaErr) {
+          console.warn('Valhalla route unavailable; trying OSRM fallback:', valhallaErr);
+        } finally {
+          clearTimeout(routeTid);
+        }
 
-        for (const rUrl of routeEndpoints) {
+        // Valhalla 無法使用時才退回 OSRM；平面模式使用 motorway 排除參數，
+        // 並且不再把「沒有找到平面路線」的高速路線冒充成平面路線。
+        if (!distKm || distKm <= 0) {
+          const fallbackUrl = isLocalPref
+            ? `https://router.project-osrm.org/route/v1/driving/${startCoords.lon},${startCoords.lat};${endCoords.lon},${endCoords.lat}?overview=false&steps=true&alternatives=3&exclude=motorway`
+            : `https://router.project-osrm.org/route/v1/driving/${startCoords.lon},${startCoords.lat};${endCoords.lon},${endCoords.lat}?overview=false&steps=true&alternatives=3`;
           const ctrl = new AbortController();
-          const tid = setTimeout(() => ctrl.abort(), 5200);
+          const tid = setTimeout(() => ctrl.abort(), 8000);
           try {
-            const resp = await fetch(rUrl, { signal: ctrl.signal });
-            clearTimeout(tid);
+            const resp = await fetch(fallbackUrl, { signal: ctrl.signal });
             if (resp.ok) {
               const data = await resp.json();
-              if (data && Array.isArray(data.routes) && data.routes.length > 0) {
-                const analyzed = data.routes.map(analyzeRouteCandidate);
-                let chosen = analyzed[0];
-                if (isLocalPref) {
-                  const pureLocal = analyzed.filter(c => !c.hasHighway);
-                  if (pureLocal.length > 0) {
-                    pureLocal.sort((a, b) => a.duration - b.duration);
-                    chosen = pureLocal[0];
-                  } else {
-                    analyzed.sort((a, b) => (a.fwyKm + a.expKm) - (b.fwyKm + b.expKm) || a.distance - b.distance);
-                    chosen = analyzed[0];
-                  }
-                } else {
-                  const fastHwy = analyzed.filter(c => c.hasHighway);
-                  if (fastHwy.length > 0) {
-                    fastHwy.sort((a, b) => a.duration - b.duration);
-                    chosen = fastHwy[0];
-                  } else {
-                    analyzed.sort((a, b) => a.duration - b.duration);
-                    chosen = analyzed[0];
-                  }
-                }
+              const routes = Array.isArray(data.routes) ? data.routes : [];
+              const candidates = routes.map(analyzeRouteCandidate);
+              const usable = isLocalPref
+                ? candidates.filter(c => !c.hasHighway)
+                : candidates.filter(c => c.fwyKm > 0.3);
+              if (usable.length) {
+                usable.sort((a, b) => isLocalPref
+                  ? (a.distance - b.distance)
+                  : (a.duration - b.duration));
+                const chosen = usable[0];
                 distKm = chosen.distance / 1000;
                 durMin = Math.max(1, Math.round(chosen.duration / 60));
                 estFreewayKm = chosen.fwyKm;
-                routeUsesTollFreeway = chosen.fwyKm > 0.5;
-                routeUsesExpressway = chosen.expKm > 0.5;
-                break;
+                routeUsesTollFreeway = chosen.fwyKm > 0.3;
+                routeUsesExpressway = chosen.expKm > 0.3;
               }
             }
-          } catch (innerErr) {
+          } finally {
             clearTimeout(tid);
           }
         }
-      } catch (e) {}
+      } catch (e) {
+        console.warn('Route planning failed:', e);
+      }
 
       if (!distKm || distKm <= 0) {
+        if (routePreference === 'local') {
+          if (resBox) resBox.innerHTML = '<div class="text-amber-300 font-bold">⚠️ 目前無法取得這段路線的平面道路結果。為避免把高速路線誤當平面路線，本次不顯示錯誤里程；請稍後重試，或直接使用 Google 地圖的「避開高速公路」導航。</div>';
+          return;
+        }
         const straightKm = haversineMeters(startCoords.lat, startCoords.lon, endCoords.lat, endCoords.lon) / 1000;
-        // 改進：依距離動態調整係數（短程彎曲多、長程比例較低）
-        let factor = 1.4;
-        if (straightKm > 30) factor = 1.15;
-        else if (straightKm > 10) factor = 1.25;
-        distKm = Math.max(0.5, straightKm * factor);
-        durMin = Math.max(2, Math.round(distKm * (routePreference === 'local' ? 2.5 : 2.0)));
+        distKm = Math.max(0.5, straightKm * 1.26);
+        durMin = Math.max(2, Math.round(distKm * 2.0));
         usedStraightEstimate = true;
       }
 
@@ -3716,9 +3953,9 @@
       let highFare = 0;
       let modeHint = '';
       const isLocalPref = routePreference === 'local';
-      const actualTollEst = (!isLocalPref && routeUsesTollFreeway)
+      const actualTollEst = !isLocalPref && routeUsesTollFreeway
         ? Math.round(estFreewayKm * ETAG_RATE_PER_KM)
-        : ((!isLocalPref && usedStraightEstimate && distKm > 10) ? Math.round((distKm - 6) * 0.75 * ETAG_RATE_PER_KM) : 0);
+        : (!isLocalPref && usedStraightEstimate && distKm > 10 ? Math.round((distKm - 6) * 0.75 * ETAG_RATE_PER_KM) : 0);
 
       if (s.billingMode === 'uber') {
         const surge = Math.max(1, Number(s.uberSurge) || 1);
@@ -3730,9 +3967,7 @@
         const rawBase = (uBase + distKm * uKm + durMin * uMinRate) * surge;
         lowFare = Math.round(Math.max(uMin, rawBase) + uFee) + actualTollEst;
         highFare = Math.round((Math.max(uMin, rawBase) + uFee) * 1.07) + actualTollEst;
-        modeHint = isLocalPref
-          ? '※ 已篩選【走平面（避開國道）】路線＋【平台雙計制】試算，不含國道 eTag，實際收費以法定跳錶或雙方約定為準。'
-          : `※ 已依【高速優先】規劃＋【平台雙計制】試算${actualTollEst > 0 ? `（含預估國道 eTag 約 $${actualTollEst}）` : ''}，實際收費以法定跳錶或雙方約定為準。`;
+        modeHint = isLocalPref ? '※ 已使用較低高速道路／收費道路偏好規劃走平面路線；免費圖資仍可能因道路連通限制使用部分快速道路。' : `※ 已依「高速優先」優先挑選含國道路段的路線試算；${actualTollEst > 0 ? `含預估國道 eTag 約 $${actualTollEst}，` : ''}實際收費以法定跳錶或雙方約定為準。`;
       } else {
         const startFare = s.baseFare + (isNightHour() ? s.nightAdd : 0);
         const extraM = Math.max(0, distKm * 1000 - s.baseDist);
@@ -3741,9 +3976,7 @@
         const estTrafficWaitJumps = Math.floor((durMin * waitFactor) / Math.max(10, s.waitSec));
         lowFare = startFare + (distJumps + estTrafficWaitJumps) * s.stepFare + actualTollEst;
         highFare = Math.round(((lowFare - actualTollEst) * 1.12 + actualTollEst) / 5) * 5;
-        modeHint = isLocalPref
-          ? '※ 已篩選【走平面（避開國道）】路線＋【傳統計程車跳錶制】試算，已排除國道 eTag 並計入平面停等延滯，實際收費以法定跳錶或雙方約定為準。'
-          : `※ 已依【高速優先】規劃＋【傳統計程車跳錶制】試算${actualTollEst > 0 ? `（含預估國道 eTag 約 $${actualTollEst}）` : ''}，高標含塞車緩衝，實際收費以法定跳錶或雙方約定為準。`;
+        modeHint = isLocalPref ? '※ 已使用較低高速道路／收費道路偏好規劃走平面路線，並計入市區停等延滯；免費圖資仍可能因道路連通限制使用部分快速道路。' : `※ 已依「高速優先」優先挑選含國道路段的路線；${actualTollEst > 0 ? `含預估國道 eTag 約 $${actualTollEst}，` : ''}高標含塞車緩衝，實際收費以法定跳錶或雙方約定為準。`;
       }
 
       const routeRoadTag = usedStraightEstimate
@@ -3765,19 +3998,17 @@
       if (resBox) {
         resBox.innerHTML = `
           <div id="estResultAddrBlock" class="space-y-1 pb-1.5 border-b border-slate-700/70">
-            <div class="truncate text-slate-200">
-              <span class="text-emerald-400 font-black">🟢 上車起點：</span>${esc(startCoords.label || startText || '目前位置')}
-              ${(typeof startCoords.lat === 'number') ? `<span class="text-[10px] text-slate-400 mono">(${startCoords.lat.toFixed(4)}, ${startCoords.lon.toFixed(4)})</span>` : ''}
-            </div>
-            <div class="truncate text-slate-200">
-              <span class="text-rose-400 font-black">🔴 下車終點：</span>${esc(endCoords.label || endText)}
-              ${(typeof endCoords.lat === 'number') ? `<span class="text-[10px] text-emerald-400 mono font-bold">🎯 (${endCoords.lat.toFixed(4)}, ${endCoords.lon.toFixed(4)})</span>` : ''}
-            </div>
+            <div class="truncate text-slate-200"><span class="text-emerald-400 font-black">🟢 上車起點：</span>${esc(startCoords.label || startText || '目前位置')}</div>
+            <div class="truncate text-slate-200"><span class="text-rose-400 font-black">🔴 下車終點：</span>${esc(endCoords.label || endText)}</div>
           </div>
           ${fallbackBannerHtml}
           <div class="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
-            <span class="text-slate-300 font-bold">預估里程 <strong class="mono text-sky-400 text-sm">${distKm.toFixed(1)} km</strong>（約 ${durMin} 分）</span>
-            <div class="flex items-center gap-1">
+            <span class="text-slate-300 font-bold">
+  預估里程
+  <strong class="mono text-sky-400 text-sm">
+    ${((Number(distKm) || 0) * 0.9).toFixed(1)}-${(Number(distKm) || 0).toFixed(1)}km
+  </strong>
+</span>
               <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-600 whitespace-nowrap">${esc(routeRoadTag)}</span>
               <span class="px-2 py-0.5 rounded-lg text-[11px] font-black ${isLocalPref ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-sky-500/20 text-sky-400 border border-sky-500/40'} whitespace-nowrap">${isLocalPref ? '🛣️ 走平面' : '🚄 高速優先'}</span>
             </div>
@@ -3800,8 +4031,7 @@
       if (ov) ov.classList.add('show');
       return;
     }
-    const rawEndText = document.getElementById('inputEndAddr')?.value.trim() || '';
-    const endText = sanitizeTaiwanAddress(rawEndText) || rawEndText;
+    const endText = document.getElementById('inputEndAddr')?.value.trim() || '';
     if (!endText) {
       toast('請先輸入下車終點地址');
       return;
@@ -3810,30 +4040,11 @@
     if (alsoStart && !appState.meter.running) {
       startTrip();
     }
-    const rawStartText = document.getElementById('inputStartAddr')?.value.trim() || '';
-    const startText = sanitizeTaiwanAddress(rawStartText) || rawStartText;
+    const startText = document.getElementById('inputStartAddr')?.value.trim() || '';
     const isAndroid = /Android/i.test(navigator.userAgent);
     const isLocalPref = routePreference === 'local';
-
-    // 僅在確認為精準座標（exact === true）且與目前地址一致時才傳座標；否則一律傳完整地址文字
-    const exactEnd = (endNavTarget && endNavTarget.exact === true && endNavTarget.address === endText)
-      ? { lat: endNavTarget.lat, lon: endNavTarget.lon }
-      : ((boundEndGpsCoords && (!endNavTarget || endNavTarget.address === endText)) ? boundEndGpsCoords : null);
-    const endCoordStr = (exactEnd && typeof exactEnd.lat === 'number' && typeof exactEnd.lon === 'number')
-      ? `${exactEnd.lat},${exactEnd.lon}`
-      : null;
-    const destParam = endCoordStr || endText;
-
-    let navUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destParam)}&travelmode=driving`;
-    if (startText) {
-      const exactStart = (startNavTarget && startNavTarget.exact === true && startNavTarget.address === startText)
-        ? { lat: startNavTarget.lat, lon: startNavTarget.lon }
-        : ((boundStartGpsCoords && (!startNavTarget || startNavTarget.address === startText)) ? boundStartGpsCoords : null);
-      const startCoordStr = (exactStart && typeof exactStart.lat === 'number' && typeof exactStart.lon === 'number')
-        ? `${exactStart.lat},${exactStart.lon}`
-        : null;
-      navUrl += `&origin=${encodeURIComponent(startCoordStr || startText)}`;
-    }
+    let navUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(endText)}&travelmode=driving`;
+    if (startText) navUrl += `&origin=${encodeURIComponent(startText)}`;
     if (isLocalPref) navUrl += `&avoid=highways`;
 
     const directA = document.getElementById('navDirectAnchor');
@@ -3845,7 +4056,7 @@
 
     if (isAndroid) {
       const avoidAndroidParam = isLocalPref ? '&avoid=h' : '';
-      window.location.href = `google.navigation:q=${encodeURIComponent(destParam)}&mode=d${avoidAndroidParam}`;
+      window.location.href = `google.navigation:q=${encodeURIComponent(endText)}&mode=d${avoidAndroidParam}`;
     } else {
       window.open(navUrl, '_blank', 'noopener,noreferrer');
     }
@@ -3950,29 +4161,26 @@
     return true;
   }
 
-  // 14 天免費試用與設備碼授權保護模組（與解鎖碼產生器演算法 100% 同步）
+  // 14 天免費試用與設備碼授權保護模組
   const AUTH_STORAGE_KEY = 'taximeter_license_state_v1';
+  const AUTH_SALT = 'TX_PRO_2026_KUEI_8899';
   const TRIAL_DAYS = 14;
-  const _k = [104, 118, 116, 104, 124, 108, 103, 98, 114, 101, 47, 51, 49, 51, 48, 55, 56, 51, 49];
-  const _m = [35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 34, 34, 34, 34, 34, 34, 34, 34, 34];
 
-  function computeLicenseCode(raw) {
-    const cid = String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (!cid) return '';
-    let s = '';
-    for (let i = 0; i < _k.length; i++) s += String.fromCharCode(_k[i] ^ _m[i]);
-    const src = cid + '::' + s;
-    let a = 0x811c9dc5, b = 0x1b873593;
-    for (let i = 0; i < src.length; i++) {
-      const ch = src.charCodeAt(i);
-      a ^= ch;
-      a = Math.imul(a, 0x01000193);
-      b ^= ch + i;
-      b = Math.imul(b, 0x85ebca6b);
+  function computeLicenseCode(devId) {
+    const clean = String(devId || '').trim().toUpperCase();
+    let h1 = 0x811c9dc5;
+    let h2 = 0x1b873593;
+    const str = `${AUTH_SALT}::${clean}`;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h1 ^= c;
+      h1 = Math.imul(h1, 0x01000193);
+      h2 ^= (c + i * 17);
+      h2 = Math.imul(h2, 0x85ebca6b);
     }
-    const p1 = (a >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(-4);
-    const p2 = (b >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(-4);
-    return p1 + '-' + p2;
+    const p1 = (h1 >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 4);
+    const p2 = (h2 >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 4);
+    return `${p1}-${p2}`;
   }
 
   function getOrInitLicenseState() {
@@ -3981,14 +4189,10 @@
       st = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null');
     } catch (e) {}
     if (!st || !st.deviceId) {
-      // 產生 6 碼英數字裝置碼（例如 A7K9P2），與產生器介面一致
-      const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-      let randId = '';
-      for (let i = 0; i < 6; i++) {
-        randId += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
+      const randA = Math.floor(1000 + Math.random() * 9000);
+      const randB = Math.floor(1000 + Math.random() * 9000);
       st = {
-        deviceId: randId,
+        deviceId: `TX-${randA}-${randB}`,
         firstSeen: Date.now(),
         unlocked: false,
         code: ''
@@ -4016,7 +4220,7 @@
     ta.value = st.deviceId;
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); toast(`已複製裝置碼：${st.deviceId}`); } catch (e) {}
+    try { document.execCommand('copy'); toast(`已複製設備碼：${st.deviceId}`); } catch (e) {}
     document.body.removeChild(ta);
   }
 
@@ -4025,116 +4229,14 @@
     const inp = document.getElementById('licenseKeyInput');
     const entered = String(inp?.value || '').trim().toUpperCase().replace(/\s+/g, '');
     const expected = computeLicenseCode(st.deviceId);
-    const cleanExpected = expected.replace('-', '');
-    const cleanEntered = entered.replace('-', '');
-    if (cleanEntered === cleanExpected) {
+    if (entered === expected || entered === expected.replace('-', '')) {
       st.unlocked = true;
       st.code = expected;
       try { localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
       closeTrialOverlay();
       toast('🎉 授權驗證成功！已永久開通正式版');
     } else {
-      toast('❌ 授權開通碼錯誤，請確認裝置碼後再試');
-    }
-  }
-
-  // 結算後回程與常用點變數與處理函式
-  let _postCheckoutEndText = '';
-  let _postCheckoutEndCoords = null;
-  let _postCheckoutStartAddr = '';
-
-  function doReturnTrip() {
-    closeModal('postCheckoutModal');
-    if (!_postCheckoutEndText) return;
-    const startInp = document.getElementById('inputStartAddr');
-    const endInp = document.getElementById('inputEndAddr');
-    if (startInp) startInp.value = _postCheckoutEndText;
-    boundStartGpsCoords = _postCheckoutEndCoords ? { ..._postCheckoutEndCoords } : null;
-    if (endInp) {
-      endInp.value = (_postCheckoutStartAddr && _postCheckoutStartAddr !== '現場上車') ? _postCheckoutStartAddr : '';
-    }
-    boundEndGpsCoords = null;
-    targetEndCoords = null;
-    endNavTarget = null;
-    syncRouteDraftToStorage();
-    refreshUI();
-    toast(`↩ 已將「${_postCheckoutEndText}」設為新行程起點`);
-    const estBox = document.getElementById('estimateResultBox');
-    if (endInp && endInp.value.trim()) {
-      estimateFare();
-    } else if (estBox) {
-      estBox.classList.add('hidden');
-    }
-  }
-
-  function doSaveEndAsLandmark() {
-    closeModal('postCheckoutModal');
-    if (!_postCheckoutEndText || _postCheckoutEndText === '現場下車') return;
-    const cleanName = _postCheckoutEndText.replace(/[（(][^()（）]+[)）]$/, '').slice(0, 10).trim();
-    openCustomInput(`設定常用點顯示名稱`, cleanName, 'text', nameVal => {
-      const finalName = String(nameVal || cleanName).trim() || _postCheckoutEndText;
-      appState.landmarks.push({ name: finalName, addr: _postCheckoutEndText });
-      saveAppState();
-      renderLandmarkChips();
-      toast(`✅ 已儲存常用地標「${finalName}」`);
-    });
-  }
-
-  // 常用地標長按右鍵選單（編輯或刪除）
-  function showLandmarkContextMenu(idx) {
-    const item = appState.landmarks[idx];
-    if (!item) return;
-    const label = typeof item === 'string' ? item : (item.name || item.addr);
-    const addr = typeof item === 'string' ? item : (item.addr || item.name);
-    document.getElementById('landmarkActionIdx').value = idx;
-    document.getElementById('landmarkActionTitle').textContent = `📍 ${label}`;
-    document.getElementById('landmarkActionAddr').textContent = `地址：${addr}`;
-    document.getElementById('landmarkActionModal').classList.remove('hidden');
-  }
-
-  function onLandmarkActionEdit() {
-    const idx = parseInt(document.getElementById('landmarkActionIdx').value, 10);
-    closeModal('landmarkActionModal');
-    if (!isNaN(idx)) openEditLandmarkModal(idx);
-  }
-
-  function onLandmarkActionDelete() {
-    const idx = parseInt(document.getElementById('landmarkActionIdx').value, 10);
-    closeModal('landmarkActionModal');
-    if (!isNaN(idx)) deleteLandmarkChip(idx);
-  }
-
-  function deleteLandmarkFromEditModal() {
-    const idx = parseInt(document.getElementById('editLandmarkIdx').value, 10);
-    closeModal('editLandmarkModal');
-    if (!isNaN(idx)) deleteLandmarkChip(idx);
-  }
-
-  function openEditLandmarkModal(idx) {
-    const item = appState.landmarks[idx];
-    if (!item) return;
-    const name = typeof item === 'string' ? item : (item.name || '');
-    const addr = typeof item === 'string' ? item : (item.addr || '');
-    document.getElementById('editLandmarkIdx').value = idx;
-    document.getElementById('editLandmarkName').value = name;
-    document.getElementById('editLandmarkAddr').value = addr;
-    document.getElementById('editLandmarkModal').classList.remove('hidden');
-  }
-
-  function saveEditLandmark() {
-    const idx = parseInt(document.getElementById('editLandmarkIdx').value, 10);
-    const name = document.getElementById('editLandmarkName').value.trim();
-    const addr = document.getElementById('editLandmarkAddr').value.trim() || name;
-    if (!name) {
-      toast('請輸入顯示簡稱');
-      return;
-    }
-    if (!isNaN(idx) && appState.landmarks[idx]) {
-      appState.landmarks[idx] = { name, addr };
-      saveAppState();
-      renderLandmarkChips();
-      closeModal('editLandmarkModal');
-      toast(`✅ 已更新常用點「${name}」`);
+      toast('❌ 授權開通碼錯誤，請確認設備碼後再試');
     }
   }
 
