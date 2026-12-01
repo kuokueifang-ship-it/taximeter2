@@ -1591,7 +1591,7 @@
       const tag = c.source === 'shared'
         ? '<span class="poi-tag-sky px-1.5 py-0.5 rounded bg-sky-500/25 text-sky-300 text-[10px] font-black shrink-0">🌐 車隊共享</span>'
         : (c.source === 'memory'
-          ? '<span class="poi-tag-amber px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-black shrink-0">已記憶</span>'
+          ? `<span class="poi-tag-amber inline-flex items-center gap-1 pl-1.5 pr-1 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-black shrink-0"><span>已記憶</span><span role="button" onclick="event.stopPropagation(); deleteMemoryPoiCandidate('${which}', ${idx});" title="刪除此筆記憶" class="px-1 rounded hover:bg-rose-500/40 text-amber-200 hover:text-white cursor-pointer">✕</span></span>`
           : (c.source === 'landmark'
             ? '<span class="poi-tag-emerald px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-black shrink-0">常用點</span>'
             : '<span class="poi-tag-sky px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-black shrink-0">地標</span>'));
@@ -1623,6 +1623,22 @@
 
     box.innerHTML = headerHtml + itemsHtml;
     box.classList.remove('hidden');
+  }
+
+  function deleteMemoryPoiCandidate(which, idx) {
+    const list = poiCandidatesMap[which] || [];
+    const item = list[idx];
+    if (!item || item.source !== 'memory') return;
+    const targetTitle = String(item.title || '').trim();
+    const targetAddr = sanitizeTaiwanAddress(item.addr || '');
+    appState.companyCache = (appState.companyCache || []).filter(c => {
+      const sameAlias = String(c.alias || '').trim() === targetTitle;
+      const sameAddr = sanitizeTaiwanAddress(c.addr || '') === targetAddr;
+      return !(sameAlias && sameAddr);
+    });
+    saveAppState();
+    triggerPoiSuggest(which);
+    toast(`已刪除記憶「${targetTitle || targetAddr}」`);
   }
 
   async function selectPoiCandidate(which, idx) {
@@ -3989,7 +4005,7 @@
       if (startCoords.streetFallback) fallbackTips.push(`起點門牌無建檔，已自動改以「${startCoords.streetFallback}」估算`);
       if (endCoords.streetFallback) fallbackTips.push(`終點門牌無建檔，已自動改以「${endCoords.streetFallback}」估算`);
       if (startCoords.areaFallbackLabel) fallbackTips.push(`起點免費圖資無此門牌，暫以「${startCoords.areaFallbackLabel}」中心估算`);
-      if (endCoords.areaFallbackLabel) fallbackTips.push(`終點免費圖資無此門牌，暫以「${endCoords.areaFallbackLabel}」中心估算（建議點「車隊共享地標」或補門牌）`);
+      if (endCoords.areaFallbackLabel) fallbackTips.push(`查無圖資無此門牌，暫以「${endCoords.areaFallbackLabel}」中心估算（建議點「車隊共享地標」或補門牌）`);
       if (usedStraightEstimate) fallbackTips.push('導航伺服器忙碌，已改以直線係數粗估');
       const fallbackBannerHtml = fallbackTips.length > 0
         ? `<div class="est-fallback-tip rounded-lg bg-amber-500/15 border border-amber-400/40 px-2.5 py-1 text-[11px] font-bold text-amber-300">ℹ️ ${esc(fallbackTips.join('；'))}</div>`
