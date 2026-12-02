@@ -1,881 +1,894 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>計程助手</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
-<style>
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    overflow-x: hidden;
-    font-family: 'Inter', 'Noto Sans TC', sans-serif;
-    -webkit-tap-highlight-color: transparent;
-    user-select: none;
-  }
-  .mono {
-    font-family: 'JetBrains Mono', monospace;
-  }
-  ::-webkit-scrollbar { width: 5px; height: 5px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
-
-  /* 日間明亮主題自動覆寫樣式（保持原版佈局與圓角比例） */
-  body.theme-light { background-color: #f1f5f9 !important; color: #0f172a !important; }
-  body.theme-light header,
-  body.theme-light main,
-  body.theme-light section,
-  body.theme-light .bg-\[\#151e32\] {
-    background-color: #ffffff !important;
-    border-color: #cbd5e1 !important;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08) !important;
-  }
-  body.theme-light .bg-\[\#111827\],
-  body.theme-light .bg-\[\#1e293b\]\/90 {
-    background-color: #f8fafc !important;
-    border-color: #cbd5e1 !important;
-  }
-  body.theme-light .bg-\[\#0d1424\] {
-    background-color: #f8fafc !important;
-    border-color: #94a3b8 !important;
-  }
-  body.theme-light .bg-\[\#1e293b\] {
-    background-color: #f1f5f9 !important;
-    border-color: #cbd5e1 !important;
-    color: #1e293b !important;
-  }
-  body.theme-light .text-slate-100,
-  body.theme-light .text-slate-200,
-  body.theme-light #estimateResultBox .text-white { color: #0f172a !important; }
-  body.theme-light .text-slate-300,
-  body.theme-light .text-slate-400 { color: #475569 !important; }
-  body.theme-light .text-sky-400 { color: #0369a1 !important; }
-  body.theme-light #updateAvailableModal .text-amber-400 { color: #b45309 !important; }
-  body.theme-light #updateAvailableModal .text-emerald-300 {
-    color: #065f46 !important;
-    background-color: #ecfdf5 !important;
-    border-color: #6ee7b7 !important;
-  }
-  body.theme-light #hwyDistLabel {
-    background-color: #e0f2fe !important;
-    border-color: #0284c7 !important;
-    color: #0369a1 !important;
-  }
-  body.theme-light #fareAmount { color: #b45309 !important; filter: none !important; }
-  body.theme-light #chkTotalWrap { color: #b45309 !important; }
-  body.theme-light #estimateResultBox .text-amber-400,
-  body.theme-light #navLaunchFallbackBox .text-amber-300 { color: #b45309 !important; }
-  body.theme-light #btnLocalRoad.bg-sky-600,
-  body.theme-light #btnHighwayRoad.bg-sky-600 {
-    background-color: #0284c7 !important;
-    color: #ffffff !important;
-  }
-  body.theme-light #btnPrefHighway.bg-sky-600,
-  body.theme-light #btnPrefLocal.bg-emerald-600 {
-    color: #ffffff !important;
-  }
-  body.theme-light input[type="text"],
-  body.theme-light input[type="number"] {
-    background-color: #ffffff !important;
-    border-color: #94a3b8 !important;
-    color: #0f172a !important;
-  }
-  body.theme-light #inputStartAddr {
-    border-color: #10b981 !important;
-  }
-  body.theme-light #inputEndAddr {
-    border-color: #f43f5e !important;
-  }
-  body.theme-light .bg-slate-800 { background-color: #e2e8f0 !important; }
-  body.theme-light .address-tip-box {
-    background-color: #fef3c7 !important;
-    border-color: #f59e0b !important;
-    color: #78350f !important;
-  }
-  body.theme-light .est-fallback-tip {
-    background-color: #fef3c7 !important;
-    border-color: #d97706 !important;
-    color: #78350f !important;
-  }
-  body.theme-light #addressTipToggleBadge {
-    background-color: #f59e0b !important;
-    border-color: #b45309 !important;
-    color: #ffffff !important;
-  }
-  body.theme-light .poi-edit-btn {
-    background-color: #fef3c7 !important;
-    border-color: #d97706 !important;
-    color: #92400e !important;
-  }
-  body.theme-light .poi-tag-sky {
-    background-color: #0284c7 !important;
-    color: #ffffff !important;
-  }
-  body.theme-light .poi-tag-amber {
-    background-color: #d97706 !important;
-    color: #ffffff !important;
-  }
-  body.theme-light .poi-tag-emerald {
-    background-color: #059669 !important;
-    color: #ffffff !important;
-  }
-
-  /* 授權鎖定遮罩狀態切換 */
-  #trialLockOverlay {
-    display: none;
-  }
-  #trialLockOverlay.show {
-    display: flex !important;
-  }
-
-  @media print {
-    body * { visibility: hidden; }
-    #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
-    #receiptPrintArea {
-      position: fixed;
-      left: 0;
-      top: 0;
-      width: 58mm;
-      background: #fff !important;
-      color: #000 !important;
-      padding: 4mm;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>計程助手</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    html, body {
       margin: 0;
-      border: none;
-      box-shadow: none;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
-  }
-</style>
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+
+    /* 日間明亮主題自動覆寫樣式（保持原版佈局與圓角比例） */
+    body.theme-light { background-color: #f1f5f9 !important; color: #0f172a !important; }
+    body.theme-light header,
+    body.theme-light main,
+    body.theme-light section,
+    body.theme-light .bg-\[\#151e32\] {
+      background-color: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08) !important;
+    }
+    body.theme-light .bg-\[\#111827\],
+    body.theme-light .bg-\[\#1e293b\]\/90 {
+      background-color: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+    }
+    body.theme-light .bg-\[\#0d1424\] {
+      background-color: #f8fafc !important;
+      border-color: #94a3b8 !important;
+    }
+    body.theme-light .bg-\[\#1e293b\] {
+      background-color: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #1e293b !important;
+    }
+    body.theme-light .text-slate-100,
+    body.theme-light .text-slate-200,
+    body.theme-light #estimateResultBox .text-white { color: #0f172a !important; }
+    body.theme-light .text-slate-300,
+    body.theme-light .text-slate-400 { color: #475569 !important; }
+    body.theme-light .text-sky-400 { color: #0369a1 !important; }
+    body.theme-light #updateAvailableModal .text-amber-400 { color: #b45309 !important; }
+    body.theme-light #updateAvailableModal .text-emerald-300 {
+      color: #065f46 !important;
+      background-color: #ecfdf5 !important;
+      border-color: #6ee7b7 !important;
+    }
+    body.theme-light #hwyDistLabel {
+      background-color: #e0f2fe !important;
+      border-color: #0284c7 !important;
+      color: #0369a1 !important;
+    }
+    body.theme-light #fareAmount { color: #b45309 !important; filter: none !important; }
+    body.theme-light #chkTotalWrap { color: #b45309 !important; }
+    body.theme-light #estimateResultBox .text-amber-400,
+    body.theme-light #navLaunchFallbackBox .text-amber-300 { color: #b45309 !important; }
+    body.theme-light #btnLocalRoad.bg-sky-600,
+    body.theme-light #btnHighwayRoad.bg-sky-600 {
+      background-color: #0284c7 !important;
+      color: #ffffff !important;
+    }
+    body.theme-light #btnPrefHighway.bg-sky-600,
+    body.theme-light #btnPrefLocal.bg-emerald-600 {
+      color: #ffffff !important;
+    }
+    body.theme-light input[type="text"],
+    body.theme-light input[type="number"] {
+      background-color: #ffffff !important;
+      border-color: #94a3b8 !important;
+      color: #0f172a !important;
+    }
+    body.theme-light #inputStartAddr {
+      border-color: #10b981 !important;
+    }
+    body.theme-light #inputEndAddr {
+      border-color: #f43f5e !important;
+    }
+    body.theme-light .bg-slate-800 { background-color: #e2e8f0 !important; }
+    body.theme-light .address-tip-box {
+      background-color: #fef3c7 !important;
+      border-color: #f59e0b !important;
+      color: #78350f !important;
+    }
+    body.theme-light .est-fallback-tip {
+      background-color: #fef3c7 !important;
+      border-color: #d97706 !important;
+      color: #78350f !important;
+    }
+    body.theme-light #addressTipToggleBadge {
+      background-color: #f59e0b !important;
+      border-color: #b45309 !important;
+      color: #ffffff !important;
+    }
+    body.theme-light .poi-edit-btn {
+      background-color: #fef3c7 !important;
+      border-color: #d97706 !important;
+      color: #92400e !important;
+    }
+    body.theme-light .poi-tag-sky {
+      background-color: #0284c7 !important;
+      color: #ffffff !important;
+    }
+    body.theme-light .poi-tag-amber {
+      background-color: #d97706 !important;
+      color: #ffffff !important;
+    }
+    body.theme-light .poi-tag-emerald {
+      background-color: #059669 !important;
+      color: #ffffff !important;
+    }
+
+    /* 授權鎖定遮罩狀態切換 */
+    #trialLockOverlay {
+      display: none;
+    }
+    #trialLockOverlay.show {
+      display: flex !important;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
+      #receiptPrintArea {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 58mm;
+        background: #fff !important;
+        color: #000 !important;
+        padding: 4mm;
+        margin: 0;
+        border: none;
+        box-shadow: none;
+      }
+    }
+  </style>
 </head>
 <body class="bg-[#0b1120] text-slate-100 min-h-screen">
 
-  <div class="w-full max-w-md sm:max-w-5xl mx-auto px-3 sm:px-4 py-3 space-y-3">
+<div class="w-full max-w-md sm:max-w-5xl mx-auto px-3 sm:px-4 py-3 space-y-3">
 
-    <!-- 頂部卡片 -->
-    <header class="bg-[#151e32] rounded-3xl border border-slate-700/60 p-3.5 sm:px-4 sm:py-3 shadow-xl flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap sm:items-center sm:justify-between gap-2.5">
-      <div class="flex items-center gap-2.5 shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-400 flex items-center justify-center text-xl shrink-0">
-          🚕
-        </div>
-        <h1 class="text-xl sm:text-2xl font-black tracking-wide text-amber-400 whitespace-nowrap">計程助手</h1>
+  <!-- 頂部卡片 -->
+  <header class="bg-[#151e32] rounded-3xl border border-slate-700/60 p-3.5 sm:px-4 sm:py-3 shadow-xl flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap sm:items-center sm:justify-between gap-2.5">
+    <div class="flex items-center gap-2.5 shrink-0">
+      <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-400 flex items-center justify-center text-xl shrink-0">
+        🚕
       </div>
+      <h1 class="text-xl sm:text-2xl font-black tracking-wide text-amber-400 whitespace-nowrap">計程助手</h1>
+    </div>
 
-      <!-- 報表 / 紀錄 / 設定 三大按鈕 -->
-      <div class="grid grid-cols-3 gap-1.5 w-full sm:w-auto sm:flex-1 sm:max-w-[270px]">
-        <button type="button" onclick="openReportModal()" class="py-2 px-1.5 rounded-2xl bg-[#1e293b] hover:bg-slate-700 border border-slate-600/70 text-slate-100 text-xs sm:text-sm font-black flex items-center justify-center gap-1 whitespace-nowrap shadow-sm transition active:scale-95">
-          <span>📊</span><span>報表</span>
-        </button>
-        <button type="button" onclick="openHistoryModal()" class="py-2 px-1.5 rounded-2xl bg-[#1e293b] hover:bg-slate-700 border border-slate-600/70 text-slate-100 text-xs sm:text-sm font-black flex items-center justify-center gap-1 whitespace-nowrap shadow-sm transition active:scale-95">
-          <span>📋</span><span>紀錄</span>
-        </button>
-        <button type="button" onclick="openSettingsModal()" class="py-2 px-1.5 rounded-2xl bg-[#1e293b] hover:bg-slate-700 border border-slate-600/70 text-slate-100 text-xs sm:text-sm font-black flex items-center justify-center gap-1 whitespace-nowrap shadow-sm transition active:scale-95">
-          <span>⚙️</span><span>設定</span>
-        </button>
+    <!-- 報表 / 紀錄 / 設定 三大按鈕 -->
+    <div class="grid grid-cols-3 gap-1.5 w-full sm:w-auto sm:flex-1 sm:max-w-[270px]">
+      <button type="button" onclick="openReportModal()" class="py-2 px-1.5 rounded-2xl bg-[#1e293b] hover:bg-slate-700 border border-slate-600/70 text-slate-100 text-xs sm:text-sm font-black flex items-center justify-center gap-1 whitespace-nowrap shadow-sm transition active:scale-95">
+        <span>📊</span><span>報表</span>
+      </button>
+      <button type="button" onclick="openHistoryModal()" class="py-2 px-1.5 rounded-2xl bg-[#1e293b] hover:bg-slate-700 border border-slate-600/70 text-slate-100 text-xs sm:text-sm font-black flex items-center justify-center gap-1 whitespace-nowrap shadow-sm transition active:scale-95">
+        <span>📋</span><span>紀錄</span>
+      </button>
+      <button type="button" onclick="openSettingsModal()" class="py-2 px-1.5 rounded-2xl bg-[#1e293b] hover:bg-slate-700 border border-slate-600/70 text-slate-100 text-xs sm:text-sm font-black flex items-center justify-center gap-1 whitespace-nowrap shadow-sm transition active:scale-95">
+        <span>⚙️</span><span>設定</span>
+      </button>
+    </div>
+
+    <!-- 費率與 GPS 狀態膠囊列 -->
+    <div id="topStatusPillRow" class="bg-[#1e293b]/90 rounded-2xl border border-slate-700/70 px-3 py-2 flex items-center justify-between gap-2 w-full lg:w-auto min-w-0">
+      <div id="ratePeriodTag" class="flex items-center gap-1.5 text-xs sm:text-sm font-black text-sky-400 min-w-0 truncate">
+        <span>☀️</span><span class="truncate">日間費率</span>
       </div>
-
-      <!-- 費率與 GPS 狀態膠囊列 -->
-      <div id="topStatusPillRow" class="bg-[#1e293b]/90 rounded-2xl border border-slate-700/70 px-3 py-2 flex items-center justify-between gap-2 w-full lg:w-auto min-w-0">
-        <div id="ratePeriodTag" class="flex items-center gap-1.5 text-xs sm:text-sm font-black text-sky-400 min-w-0 truncate">
-          <span>☀️</span><span class="truncate">日間費率</span>
-        </div>
-        <span id="gpsStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-black bg-emerald-200 text-emerald-950 whitespace-nowrap shrink-0 shadow-xs">
+      <span id="gpsStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-black bg-emerald-200 text-emerald-950 whitespace-nowrap shrink-0 shadow-xs">
           定位中...
         </span>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+
+    <!-- 左欄：主跳錶儀表板 -->
+    <main class="bg-[#151e32] rounded-3xl border border-slate-700/60 p-3.5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <span id="pillEmpty" class="px-2.5 py-1 rounded-xl text-xs font-black bg-emerald-600 text-white whitespace-nowrap shadow-sm">空車</span>
+          <span id="pillActive" class="px-2.5 py-1 rounded-xl text-xs font-black bg-[#1e293b] text-slate-400 border border-slate-700 whitespace-nowrap">載客</span>
+          <span id="pillPaused" class="px-2.5 py-1 rounded-xl text-xs font-black bg-[#1e293b] text-slate-400 border border-slate-700 whitespace-nowrap">停等</span>
+        </div>
+        <span id="tariffTypeLabel" class="text-xs font-bold text-slate-400 whitespace-nowrap">標準起跳</span>
       </div>
-    </header>
 
-    <!-- 主內容區 -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
-
-      <!-- 左欄：主跳錶儀表板 -->
-      <main class="bg-[#151e32] rounded-3xl border border-slate-700/60 p-3.5 shadow-xl space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5">
-            <span id="pillEmpty" class="px-2.5 py-1 rounded-xl text-xs font-black bg-emerald-600 text-white whitespace-nowrap shadow-sm">空車</span>
-            <span id="pillActive" class="px-2.5 py-1 rounded-xl text-xs font-black bg-[#1e293b] text-slate-400 border border-slate-700 whitespace-nowrap">載客</span>
-            <span id="pillPaused" class="px-2.5 py-1 rounded-xl text-xs font-black bg-[#1e293b] text-slate-400 border border-slate-700 whitespace-nowrap">停等</span>
+      <!-- 應收車資超大顯示區 -->
+      <div class="bg-[#0d1424] rounded-2xl border border-slate-700/80 px-4 py-3.5 shadow-inner space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs sm:text-sm font-black text-slate-200">應收車資 <span class="text-amber-400">（試算參考）</span></div>
+            <div class="text-xl font-black text-slate-400 mt-0.5">NT$</div>
           </div>
-          <span id="tariffTypeLabel" class="text-xs font-bold text-slate-400 whitespace-nowrap">標準起跳</span>
-        </div>
-
-        <!-- 應收車資超大顯示區 -->
-        <div class="bg-[#0d1424] rounded-2xl border border-slate-700/80 px-4 py-3.5 shadow-inner space-y-2.5">
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="text-xs sm:text-sm font-black text-slate-200">應收車資 <span class="text-amber-400">（試算參考）</span></div>
-              <div class="text-xl font-black text-slate-400 mt-0.5">NT$</div>
-            </div>
-            <div class="text-right">
-              <div id="fareAmount" class="mono text-6xl sm:text-7xl font-black tracking-tight text-amber-400 leading-none drop-shadow-[0_0_18px_rgba(251,191,36,0.28)]">
-                0
-              </div>
+          <div class="text-right">
+            <div id="fareAmount" class="mono text-6xl sm:text-7xl font-black tracking-tight text-amber-400 leading-none drop-shadow-[0_0_18px_rgba(251,191,36,0.28)]">
+              0
             </div>
           </div>
-          <div class="rounded-xl bg-[#a1887f] text-white text-[11px] sm:text-xs font-bold text-center py-2 px-3 leading-snug shadow-xs">
-            ※ 僅供試算參考，實際收費以法定計費表或雙方約定為準
-          </div>
         </div>
+        <div class="rounded-xl bg-[#a1887f] text-white text-[11px] sm:text-xs font-bold text-center py-2 px-3 leading-snug shadow-xs">
+          ※ 僅供試算參考，實際收費以法定計費表或雙方約定為準
+        </div>
+      </div>
 
-        <!-- 黃金操作區 -->
-        <div>
-          <button type="button" id="btnStartTrip" onclick="startTrip()" class="w-full py-3.5 rounded-2xl bg-emerald-700 hover:bg-emerald-600 border border-emerald-500/50 text-white text-lg font-black shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2 transition active:scale-[0.98]">
-            <span>▶</span><span>開始載客跳錶</span>
+      <!-- 黃金操作區 -->
+      <div>
+        <button type="button" id="btnStartTrip" onclick="startTrip()" class="w-full py-3.5 rounded-2xl bg-emerald-700 hover:bg-emerald-600 border border-emerald-500/50 text-white text-lg font-black shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+          <span>▶</span><span>開始載客跳錶</span>
+        </button>
+
+        <div id="activeTripControls" class="hidden grid grid-cols-2 gap-2.5">
+          <button type="button" id="btnPauseTrip" onclick="togglePauseTrip()" class="py-3.5 rounded-2xl bg-amber-600 hover:bg-amber-500 border border-amber-400/50 text-white text-base font-black shadow-lg flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+            <span>⏸</span><span>暫停計費</span>
           </button>
-
-          <div id="activeTripControls" class="hidden grid grid-cols-2 gap-2.5">
-            <button type="button" id="btnPauseTrip" onclick="togglePauseTrip()" class="py-3.5 rounded-2xl bg-amber-600 hover:bg-amber-500 border border-amber-400/50 text-white text-base font-black shadow-lg flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
-              <span>⏸</span><span>暫停計費</span>
-            </button>
-            <button type="button" id="btnEndTrip" onclick="openCheckoutModal()" class="py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 border border-rose-400/50 text-white text-base font-black shadow-lg flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
-              <span>⏹</span><span>結算下車</span>
-            </button>
-          </div>
+          <button type="button" id="btnEndTrip" onclick="openCheckoutModal()" class="py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 border border-rose-400/50 text-white text-base font-black shadow-lg flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+            <span>⏹</span><span>結算下車</span>
+          </button>
         </div>
+      </div>
 
-        <!-- 自動感應與 一般道路 / 高速公路 切換框 -->
-        <div class="bg-[#111827] rounded-2xl border border-slate-700/70 p-2.5 space-y-2.5">
-          <div class="flex items-center justify-between gap-1.5 min-w-0">
-            <button type="button" id="btnAutoRoad" onclick="toggleAutoRoad()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-black bg-sky-950/90 text-sky-300 border border-sky-500/60 whitespace-nowrap shrink-0 active:scale-95">
-              <span>🤖</span><span id="btnAutoRoadLabel">自動感應：開</span>
-            </button>
-            <span id="autoRoadStatusText" class="text-[11px] font-bold text-slate-400 truncate text-right">
+      <!-- 自動感應與 一般道路 / 高速公路 切換框 -->
+      <div class="bg-[#111827] rounded-2xl border border-slate-700/70 p-2.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-1.5 min-w-0">
+          <button type="button" id="btnAutoRoad" onclick="toggleAutoRoad()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-black bg-sky-950/90 text-sky-300 border border-sky-500/60 whitespace-nowrap shrink-0 active:scale-95">
+            <span>🤖</span><span id="btnAutoRoadLabel">自動感應：開</span>
+          </button>
+          <span id="autoRoadStatusText" class="text-[11px] font-bold text-slate-400 truncate text-right">
               國道 1/3/5 號
             </span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" id="btnLocalRoad" onclick="manualSetRoadMode('local')" class="py-2.5 px-1.5 rounded-2xl text-xs sm:text-sm font-black bg-sky-600 text-white border border-sky-400 shadow-md flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-95">
-              <span>🛣️</span><span>一般道路</span>
-            </button>
-            <button type="button" id="btnHighwayRoad" onclick="manualSetRoadMode('highway')" class="py-2.5 px-1.5 rounded-2xl text-xs sm:text-sm font-black bg-[#1e293b] text-slate-300 border border-slate-700 flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-95">
-              <span>🚄</span><span>高速公路</span>
-            </button>
-          </div>
-
-          <div class="pt-1.5 border-t border-slate-700/60 space-y-1 text-xs">
-            <div class="truncate text-slate-400">目前：<strong id="meterCurrPosText" class="text-slate-200 font-bold">等待定位中...</strong></div>
-            <div class="truncate text-emerald-500 font-bold">🟢 起點：<strong id="meterStartPosText" class="text-emerald-400 font-bold">尚未定位</strong></div>
-            <div class="truncate text-rose-500 font-bold">🔴 終點：<strong id="meterEndPosText" class="text-rose-400 font-bold">尚未設定</strong></div>
-          </div>
         </div>
 
-        <!-- 國道通行費 (eTag) 雙列不重疊資訊卡 -->
-        <div class="bg-[#111827] rounded-2xl border border-slate-700/70 px-3 py-2 space-y-1">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 text-xs font-black text-slate-200 whitespace-nowrap">
-              <span>🎟️</span><span>國道 eTag 通行費</span>
-            </div>
-            <span class="mono text-sm font-black text-amber-400 whitespace-nowrap">NT$ <span id="tollDisplayVal">0</span></span>
-          </div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] text-slate-400 whitespace-nowrap">國道 1/3/5 號 ($1.2/km)</span>
-            <span id="hwyDistLabel" class="mono text-xs font-black text-sky-300 bg-sky-900/80 border border-sky-400/50 px-2 py-0.5 rounded-lg whitespace-nowrap">0.00 km</span>
-          </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" id="btnLocalRoad" onclick="manualSetRoadMode('local')" class="py-2.5 px-1.5 rounded-2xl text-xs sm:text-sm font-black bg-sky-600 text-white border border-sky-400 shadow-md flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-95">
+            <span>🛣️</span><span>一般道路</span>
+          </button>
+          <button type="button" id="btnHighwayRoad" onclick="manualSetRoadMode('highway')" class="py-2.5 px-1.5 rounded-2xl text-xs sm:text-sm font-black bg-[#1e293b] text-slate-300 border border-slate-700 flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-95">
+            <span>🚄</span><span>高速公路</span>
+          </button>
         </div>
 
-        <!-- 行駛里程 / 目前車速 / 延滯計時 三格儀表 -->
-        <div class="grid grid-cols-3 gap-2">
-          <div class="bg-[#111827] rounded-2xl border border-slate-700/70 p-2.5 text-center">
-            <div class="text-[11px] font-bold text-slate-400">行駛里程</div>
-            <div class="mono text-sm font-black text-sky-400 mt-1 whitespace-nowrap">
-              <span id="distValue">0.00</span> km
-            </div>
+        <div class="pt-1.5 border-t border-slate-700/60 space-y-1 text-xs">
+          <div class="truncate text-slate-400">目前：<strong id="meterCurrPosText" class="text-slate-200 font-bold">等待定位中...</strong></div>
+          <div class="truncate text-emerald-500 font-bold">🟢 起點：<strong id="meterStartPosText" class="text-emerald-400 font-bold">尚未定位</strong></div>
+          <div class="truncate text-rose-500 font-bold">🔴 終點：<strong id="meterEndPosText" class="text-rose-400 font-bold">尚未設定</strong></div>
+        </div>
+      </div>
+
+      <!-- 國道通行費 (eTag) 雙列不重疊資訊卡 -->
+      <div class="bg-[#111827] rounded-2xl border border-slate-700/70 px-3 py-2 space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 text-xs font-black text-slate-200 whitespace-nowrap">
+            <span>🎟️</span><span>國道 eTag 通行費</span>
           </div>
-          <div class="bg-[#111827] rounded-2xl border border-slate-700/70 p-2.5 text-center">
-            <div class="text-[11px] font-bold text-slate-400">目前車速</div>
-            <div class="mono text-sm font-black text-sky-400 mt-1 whitespace-nowrap">
-              <span id="speedValue">0</span> km/h
-            </div>
-          </div>
-          <div class="bg-[#111827] rounded-2xl border border-slate-700/70 p-2.5 text-center">
-            <div id="waitLabelText" class="text-[11px] font-bold text-slate-400">延滯計時</div>
-            <div id="waitValue" class="mono text-sm font-black text-sky-400 mt-1 whitespace-nowrap">00:00</div>
+          <span class="mono text-sm font-black text-amber-400 whitespace-nowrap">NT$ <span id="tollDisplayVal">0</span></span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-400 whitespace-nowrap">國道 1/3/5 號 ($1.2/km)</span>
+          <span id="hwyDistLabel" class="mono text-xs font-black text-sky-300 bg-sky-900/80 border border-sky-400/50 px-2 py-0.5 rounded-lg whitespace-nowrap">0.00 km</span>
+        </div>
+      </div>
+
+      <!-- 行駛里程 / 目前車速 / 延滯計時 三格儀表 -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="bg-[#111827] rounded-2xl border border-slate-700/70 p-2.5 text-center">
+          <div class="text-[11px] font-bold text-slate-400">行駛里程</div>
+          <div class="mono text-sm font-black text-sky-400 mt-1 whitespace-nowrap">
+            <span id="distValue">0.00</span> km
           </div>
         </div>
-
-        <!-- 行程 / 每公里里程進度條 -->
-        <div class="px-0.5 pt-1">
-          <div class="flex items-center gap-2.5">
-            <span id="kmProgressLabel" class="text-xs font-bold text-slate-400 whitespace-nowrap w-16">里程進度</span>
-            <div class="relative flex-1 h-4 flex items-center">
-              <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden relative border border-slate-700/70">
-                <div id="kmProgressBar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
-                <div class="absolute inset-0 border-b border-dashed border-slate-400/35 pointer-events-none" style="top: -45%;"></div>
-              </div>
-              <span id="kmCarIcon" class="absolute -top-2 text-base leading-none transition-all duration-300 pointer-events-none select-none drop-shadow" style="left: 4%; transform: translateX(-50%) scaleX(-1);">🚕</span>
-            </div>
-            <span id="kmPctText" class="mono text-xs font-bold text-slate-400 w-9 text-right">0%</span>
+        <div class="bg-[#111827] rounded-2xl border border-slate-700/70 p-2.5 text-center">
+          <div class="text-[11px] font-bold text-slate-400">目前車速</div>
+          <div class="mono text-sm font-black text-sky-400 mt-1 whitespace-nowrap">
+            <span id="speedValue">0</span> km/h
           </div>
         </div>
-
-        <!-- 續跳里程 & 延滯跳錶 進度條 -->
-        <div id="taxiStepProgressSection" class="space-y-2 px-0.5 pb-1">
-          <div class="flex items-center gap-2.5">
-            <span class="text-xs font-bold text-slate-400 whitespace-nowrap w-16">續跳里程</span>
-            <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
-              <div id="distProgressBar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
-            </div>
-            <span id="distPctText" class="mono text-xs font-bold text-slate-400 w-9 text-right">0%</span>
-          </div>
-          <div class="flex items-center gap-2.5">
-            <span class="text-xs font-bold text-slate-400 whitespace-nowrap w-16">延滯跳錶</span>
-            <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
-              <div id="waitProgressBar" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
-            </div>
-            <span id="waitPctText" class="mono text-xs font-bold text-slate-400 w-9 text-right">0%</span>
-          </div>
+        <div class="bg-[#111827] rounded-2xl border border-slate-700/70 p-2.5 text-center">
+          <div id="waitLabelText" class="text-[11px] font-bold text-slate-400">延滯計時</div>
+          <div id="waitValue" class="mono text-sm font-black text-sky-400 mt-1 whitespace-nowrap">00:00</div>
         </div>
-      </main>
+      </div>
 
-      <!-- 右欄：📍 路線設定與車資預估卡片 -->
-      <section class="bg-[#151e32] rounded-3xl border border-slate-700/60 p-3.5 shadow-xl space-y-3">
-        <div class="space-y-2">
-          <h2 class="text-sm sm:text-base font-black text-slate-100 flex items-center gap-1.5">
-            <span>📍</span><span>路線設定與車資預估</span>
-          </h2>
-          <div id="routeHeaderActionRow" class="grid grid-cols-2 gap-2">
-            <button type="button" id="btnToggleRoutePanel" onclick="toggleRoutePanelCollapse()" class="py-1.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 border border-amber-300 text-xs font-black text-slate-950 shadow-sm whitespace-nowrap active:scale-95">
-              收合 ▴
-            </button>
-            <button type="button" id="btnSwapRouteHeader" onclick="swapStartEndAddr()" class="py-1.5 px-3 rounded-xl bg-[#1e293b] hover:bg-slate-700 border border-slate-600/80 text-xs font-black text-sky-400 whitespace-nowrap active:scale-95">
-              ⇅ 起終互換
-            </button>
+      <!-- 行程 / 每公里里程進度條 -->
+      <div class="px-0.5 pt-1">
+        <div class="flex items-center gap-2.5">
+          <span id="kmProgressLabel" class="text-xs font-bold text-slate-400 whitespace-nowrap w-16">里程進度</span>
+          <div class="relative flex-1 h-4 flex items-center">
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden relative border border-slate-700/70">
+              <div id="kmProgressBar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+              <div class="absolute inset-0 border-b border-dashed border-slate-400/35 pointer-events-none" style="top: -45%;"></div>
+            </div>
+            <span id="kmCarIcon" class="absolute -top-2 text-base leading-none transition-all duration-300 pointer-events-none select-none drop-shadow" style="left: 4%; transform: translateX(-50%) scaleX(-1);">🚕</span>
           </div>
+          <span id="kmPctText" class="mono text-xs font-bold text-slate-400 w-9 text-right">0%</span>
         </div>
+      </div>
 
-        <!-- 收合狀態時的下拉摘要條 -->
-        <button type="button" id="routeCollapsedSummary" onclick="toggleRoutePanelCollapse()" class="hidden w-full text-left px-3.5 py-2.5 rounded-2xl bg-[#111827] hover:bg-slate-800/80 border border-amber-400/50 text-xs flex items-center justify-between gap-2 transition active:scale-[0.99]">
-          <span class="font-bold text-slate-200 truncate">🧭 路線設定已收合（點此展開修改起終點）</span>
-          <span class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-black whitespace-nowrap shrink-0">展開 ▾</span>
-        </button>
-
-        <div id="routeCollapsibleInputs" class="space-y-3">
-          <!-- 上車起點 ＋ 目前位置 ＋ 座標定位 -->
-          <div class="relative space-y-1.5">
-            <div class="flex items-center justify-between gap-1.5">
-              <span class="text-[11px] font-black text-emerald-500 whitespace-nowrap">🟢 上車起點</span>
-              <div class="flex items-center gap-1.5">
-               
-                <button type="button" onclick="fillCurrentCoordinates()" title="直接帶入目前 GPS 經緯度座標" class="px-2.5 py-1.5 rounded-xl bg-[#1e293b] bg-sky-950/90 hover:bg-sky-900 border border-sky-400/50 text-xs font-black text-sky-300 whitespace-nowrap shrink-0 active:scale-95">
-                 📍 目前位置
-                </button>
-              </div>
-            </div>
-            <div class="relative flex-1 min-w-0">
-              <input type="text" id="inputStartAddr" oninput="onStartAddrManualInput()" onfocus="onRouteInputFocus('start')" onblur="scheduleHidePoiSuggestBox('start')" onkeydown="if(event.key==='Enter') hideAllPoiSuggestBoxes()" placeholder="輸入公司名、座標或留空帶入目前位置" class="w-full px-3 py-2.5 rounded-xl bg-[#111827] border-2 border-emerald-500/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-400">
-            </div>
-            <div id="startPoiSuggestBox" class="hidden mt-1.5 rounded-2xl bg-[#0d1424] border border-emerald-500/50 p-2 shadow-xl space-y-1 text-xs"></div>
+      <!-- 續跳里程 & 延滯跳錶 進度條 -->
+      <div id="taxiStepProgressSection" class="space-y-2 px-0.5 pb-1">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xs font-bold text-slate-400 whitespace-nowrap w-16">續跳里程</span>
+          <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="distProgressBar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
           </div>
+          <span id="distPctText" class="mono text-xs font-bold text-slate-400 w-9 text-right">0%</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span class="text-xs font-bold text-slate-400 whitespace-nowrap w-16">延滯跳錶</span>
+          <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="waitProgressBar" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="waitPctText" class="mono text-xs font-bold text-slate-400 w-9 text-right">0%</span>
+        </div>
+      </div>
+    </main>
 
-          <!-- 終點輸入 ＋ 清空 -->
-          <div class="relative">
-            <div class="flex gap-1.5">
-              <div class="relative flex-1 min-w-0">
-                <span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-black text-rose-500 whitespace-nowrap">🔴 終點</span>
-                <input type="text" id="inputEndAddr" oninput="onEndAddrManualInput()" onfocus="onRouteInputFocus('end')" onblur="scheduleHidePoiSuggestBox('end')" onkeydown="if(event.key==='Enter') hideAllPoiSuggestBoxes()" placeholder="輸入完整地址、路名、地標..." class="w-full pl-16 pr-3 py-2.5 rounded-xl bg-[#111827] border-2 border-rose-500/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-400">
-              </div>
-              <button type="button" onclick="clearRouteInputs()" class="px-2.5 py-2.5 rounded-xl bg-[#1e293b] hover:bg-slate-700 border border-rose-500/50 text-xs font-black text-rose-400 whitespace-nowrap shrink-0 active:scale-95">
-                清空
+    <!-- 右欄：📍 路線設定與車資預估卡片 -->
+    <section class="bg-[#151e32] rounded-3xl border border-slate-700/60 p-3.5 shadow-xl space-y-3">
+      <div class="space-y-2">
+        <h2 class="text-sm sm:text-base font-black text-slate-100 flex items-center gap-1.5">
+          <span>📍</span><span>路線設定與車資預估</span>
+        </h2>
+        <div id="routeHeaderActionRow" class="grid grid-cols-2 gap-2">
+          <button type="button" id="btnToggleRoutePanel" onclick="toggleRoutePanelCollapse()" class="py-1.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 border border-amber-300 text-xs font-black text-slate-950 shadow-sm whitespace-nowrap active:scale-95">
+            收合 ▴
+          </button>
+          <button type="button" id="btnSwapRouteHeader" onclick="swapStartEndAddr()" class="py-1.5 px-3 rounded-xl bg-[#1e293b] hover:bg-slate-700 border border-slate-600/80 text-xs font-black text-sky-400 whitespace-nowrap active:scale-95">
+            ⇅ 起終互換
+          </button>
+        </div>
+      </div>
+
+      <!-- 收合狀態時的下拉摘要條 -->
+      <button type="button" id="routeCollapsedSummary" onclick="toggleRoutePanelCollapse()" class="hidden w-full text-left px-3.5 py-2.5 rounded-2xl bg-[#111827] hover:bg-slate-800/80 border border-amber-400/50 text-xs flex items-center justify-between gap-2 transition active:scale-[0.99]">
+        <span class="font-bold text-slate-200 truncate">🧭 路線設定已收合（點此展開修改起終點）</span>
+        <span class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-black whitespace-nowrap shrink-0">展開 ▾</span>
+      </button>
+
+      <div id="routeCollapsibleInputs" class="space-y-3">
+        <!-- 上車起點 ＋ 目前位置 ＋ 座標定位 -->
+        <div class="relative space-y-1.5">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-[11px] font-black text-emerald-500 whitespace-nowrap">🟢 上車起點</span>
+            <div class="flex items-center gap-1.5">
+
+              <button type="button" onclick="fillCurrentCoordinates()" title="帶入目前位置中文地址" class="px-2.5 py-1.5 rounded-xl bg-[#1e293b] bg-sky-950/90 hover:bg-sky-900 border border-sky-400/50 text-xs font-black text-sky-300 whitespace-nowrap shrink-0 active:scale-95">
+                📍 目前位置
               </button>
             </div>
-            <div id="endPoiSuggestBox" class="hidden mt-1.5 rounded-2xl bg-[#0d1424] border border-rose-500/50 p-2 shadow-xl space-y-1 text-xs"></div>
           </div>
+          <div class="relative flex-1 min-w-0">
+            <input type="text" id="inputStartAddr" oninput="onStartAddrManualInput()" onfocus="onRouteInputFocus('start')" onblur="scheduleHidePoiSuggestBox('start')" onkeydown="if(event.key==='Enter') hideAllPoiSuggestBoxes()" placeholder="輸入公司名、座標或留空帶入目前位置" class="w-full px-3 py-2.5 rounded-xl bg-[#111827] border-2 border-emerald-500/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-400">
+          </div>
+          <div id="startPoiSuggestBox" class="hidden mt-1.5 rounded-2xl bg-[#0d1424] border border-emerald-500/50 p-2 shadow-xl space-y-1 text-xs"></div>
+        </div>
 
-          <!-- 填入終點/起點切換 ＋ 常用地標膠囊群 -->
-          <div id="landmarkChipsContainer" class="flex flex-wrap items-center gap-2"></div>
-          <div class="address-tip-box rounded-xl bg-amber-500/15 border border-amber-400/50 px-3 py-2 text-xs font-bold text-amber-200 leading-relaxed space-y-1.5">
-            <button type="button" onclick="toggleAddressTipCollapse()" class="w-full flex items-center justify-between gap-2 text-left">
-              <span>💡 <strong>操作使用說明</strong></span>
-              <span id="addressTipToggleBadge" class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 border border-amber-300 text-[11px] font-black whitespace-nowrap shrink-0 shadow-xs">收合 ▴</span>
-            </button>
-            <div id="addressTipBody" class="space-y-1 pt-0.5 border-t border-amber-400/30">
-              <div>1️⃣ <strong>輸入門牌更精準：</strong>直接輸入完整路名與門牌（例如：三峽區介壽路一段316號），試算與導航最準確。</div>
-              <div>2️⃣ <strong>車隊共享與地標快選：</strong>輸入公司或地標名稱，點選下方依距離排列的候選清單即自動帶入地址；也可點右側「✏️ 補門牌」微調並記住。</div>
+        <!-- 終點輸入 ＋ 清空 -->
+        <div class="relative">
+          <div class="flex gap-1.5">
+            <div class="relative flex-1 min-w-0">
+              <span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-black text-rose-500 whitespace-nowrap">🔴 終點</span>
+              <input type="text" id="inputEndAddr" oninput="onEndAddrManualInput()" onfocus="onRouteInputFocus('end')" onblur="scheduleHidePoiSuggestBox('end')" onkeydown="if(event.key==='Enter') hideAllPoiSuggestBoxes()" placeholder="輸入完整地址、路名、地標..." class="w-full pl-16 pr-3 py-2.5 rounded-xl bg-[#111827] border-2 border-rose-500/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-400">
             </div>
-          </div>
-        </div>
-
-        <!-- 試算結果顯示區 -->
-        <div id="estimateResultBox" class="hidden rounded-2xl bg-[#0d1424] border border-sky-500/40 p-3 text-xs space-y-1.5"></div>
-
-        <!-- 智慧導航備援啟動區 -->
-        <div id="navLaunchFallbackBox" class="hidden rounded-2xl bg-[#0d1424] border border-amber-400/60 p-3 text-xs space-y-2">
-          <div class="flex items-start justify-between gap-2">
-            <div class="font-bold text-amber-300 leading-snug">🧭 導航連結已就緒（若未自動跳轉請點下方按鈕）：</div>
-            <button type="button" onclick="dismissNavFallbackForever()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-black text-slate-300 whitespace-nowrap shrink-0 active:scale-95">
-              ✕ 關閉
+            <button type="button" onclick="clearRouteInputs()" class="px-2.5 py-2.5 rounded-xl bg-[#1e293b] hover:bg-slate-700 border border-rose-500/50 text-xs font-black text-rose-400 whitespace-nowrap shrink-0 active:scale-95">
+              清空
             </button>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <a id="navDirectAnchor" href="#" target="_blank" rel="noopener noreferrer" class="py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-center flex items-center justify-center gap-1 shadow">
-              <span>🗺️</span><span>開啟 Google 地圖導航</span>
-            </a>
-            <button type="button" onclick="copyNavLinkToClipboard()" class="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-black">
-              複製連結
-            </button>
-          </div>
-          <div class="text-[10px] text-slate-400">※ 若本機已能正常直開導航，點右上角「✕ 關閉」後本機日後將不再顯示此框。</div>
+          <div id="endPoiSuggestBox" class="hidden mt-1.5 rounded-2xl bg-[#0d1424] border border-rose-500/50 p-2 shadow-xl space-y-1 text-xs"></div>
         </div>
 
-        <!-- 路線偏好切換（高速優先 / 走平面） -->
+        <!-- 填入終點/起點切換 ＋ 常用地標膠囊群 -->
+        <div id="landmarkChipsContainer" class="flex flex-wrap items-center gap-2"></div>
+        <div class="address-tip-box rounded-xl bg-amber-500/15 border border-amber-400/50 px-3 py-2 text-xs font-bold text-amber-200 leading-relaxed space-y-1.5">
+          <button type="button" onclick="toggleAddressTipCollapse()" class="w-full flex items-center justify-between gap-2 text-left">
+            <span>💡 <strong>操作使用說明</strong></span>
+            <span id="addressTipToggleBadge" class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 border border-amber-300 text-[11px] font-black whitespace-nowrap shrink-0 shadow-xs">收合 ▴</span>
+          </button>
+          <div id="addressTipBody" class="space-y-1 pt-0.5 border-t border-amber-400/30">
+            <div>1️⃣ <strong>輸入門牌更精準：</strong>直接輸入完整路名與門牌（例如：三峽區介壽路一段316號），試算與導航最準確。</div>
+            <div>2️⃣ <strong>車隊共享與地標快選：</strong>輸入公司或地標名稱，點選下方依距離排列的候選清單即自動帶入地址；也可點右側「✏️ 補門牌」微調並記住。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 試算結果顯示區 -->
+      <div id="estimateResultBox" class="hidden rounded-2xl bg-[#0d1424] border border-sky-500/40 p-3 text-xs space-y-1.5"></div>
+
+      <!-- 智慧導航備援啟動區 -->
+      <div id="navLaunchFallbackBox" class="hidden rounded-2xl bg-[#0d1424] border border-amber-400/60 p-3 text-xs space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div class="font-bold text-amber-300 leading-snug">🧭 導航連結已就緒（若未自動跳轉請點下方按鈕）：</div>
+          <button type="button" onclick="dismissNavFallbackForever()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-black text-slate-300 whitespace-nowrap shrink-0 active:scale-95">
+            ✕ 關閉
+          </button>
+        </div>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="btnPrefHighway" onclick="setRoutePreference('highway')" class="py-2.5 px-2 rounded-2xl bg-sky-600 border border-sky-400 text-white text-xs sm:text-sm font-black shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
-            <span>🚄</span><span>高速優先</span>
-          </button>
-          <button type="button" id="btnPrefLocal" onclick="setRoutePreference('local')" class="py-2.5 px-2 rounded-2xl bg-[#1e293b] border border-slate-700 text-slate-300 text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 transition active:scale-95">
-            <span>🛣️</span><span>走平面</span>
+          <a id="navDirectAnchor" href="#" target="_blank" rel="noopener noreferrer" class="py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-center flex items-center justify-center gap-1 shadow">
+            <span>🗺️</span><span>開啟 Google 地圖導航</span>
+          </a>
+          <button type="button" onclick="copyNavLinkToClipboard()" class="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-black">
+            複製連結
           </button>
         </div>
+        <div class="text-[10px] text-slate-400">※ 若本機已能正常直開導航，點右上角「✕ 關閉」後本機日後將不再顯示此框。</div>
+      </div>
 
-        <!-- 試算車資大按鈕 -->
-        <button type="button" id="btnCalcRoute" onclick="estimateFare()" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white text-base font-black shadow-lg shadow-blue-950/60 flex items-center justify-center gap-2 transition active:scale-[0.98]">
-          <span>🔍</span><span>試算車資</span>
+      <!-- Google 地圖導航偏好（只影響外部導航，不影響車資試算） -->
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="btnPrefHighway" onclick="setRoutePreference('highway')" class="py-2.5 px-2 rounded-2xl bg-sky-600 border border-sky-400 text-white text-xs sm:text-sm font-black shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
+          <span>🚄</span><span>高速優先</span>
         </button>
+        <button type="button" id="btnPrefLocal" onclick="setRoutePreference('local')" class="py-2.5 px-2 rounded-2xl bg-[#1e293b] border border-slate-700 text-slate-300 text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 transition active:scale-95">
+          <span>🛣️</span><span>走平面</span>
+        </button>
+      </div>
 
-        <!-- 導航並跳錶 單一全寬主按鈕 -->
-        <div>
-          <button type="button" onclick="openExternalNavigation(true)" class="w-full py-3.5 rounded-2xl bg-amber-600 hover:bg-amber-500 text-white text-base font-black shadow-md flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
-            <span>🚕</span><span>導航並跳錶</span>
-          </button>
-        </div>
-      </section>
+      <!-- 試算車資大按鈕 -->
+      <button type="button" id="btnCalcRoute" onclick="estimateFare()" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white text-base font-black shadow-lg shadow-blue-950/60 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+        <span>🔍</span><span>試算車資</span>
+      </button>
 
-    </div>
-
-    <!-- 法律合規常駐免責聲明 -->
-    <footer class="text-center text-xs font-bold text-slate-300 px-2 pb-2 leading-relaxed">
-      ※ 本工具僅供車資試算與記帳輔助參考，實際收費以法定計費表或雙方約定為準。
-    </footer>
+      <!-- 導航並跳錶 單一全寬主按鈕 -->
+      <div>
+        <button type="button" onclick="openExternalNavigation(true)" class="w-full py-3.5 rounded-2xl bg-amber-600 hover:bg-amber-500 text-white text-base font-black shadow-md flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+          <span>🚕</span><span>導航並跳錶</span>
+        </button>
+      </div>
+    </section>
 
   </div>
 
-  <!-- 下車結算視窗 -->
-  <div id="checkoutModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-2.5 overflow-y-auto">
-    <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-sm p-3.5 shadow-2xl border border-slate-700 flex flex-col max-h-[92dvh] my-auto">
-      <div class="flex items-center justify-between border-b border-slate-700/80 pb-2 mb-2.5 shrink-0">
-        <h3 class="font-black text-base text-amber-400">⏹ 下車結算確認</h3>
-        <button type="button" onclick="cancelCheckoutModal()" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
-      </div>
+  <!-- 法律合規常駐免責聲明 -->
+  <footer class="text-center text-xs font-bold text-slate-300 px-2 pb-2 leading-relaxed">
+    ※ 本工具僅供車資試算與記帳輔助參考，實際收費以法定計費表或雙方約定為準。
+  </footer>
 
-      <div class="flex-1 overflow-y-auto space-y-2.5 pr-0.5">
-        <div class="bg-[#0d1424] rounded-2xl p-2.5 border border-slate-700/70 space-y-1 text-xs">
-          <div class="flex justify-between">
-            <span class="text-slate-400">跳錶基本車資：</span>
-            <span class="mono font-bold text-slate-100">NT$ <span id="chkMeterVal">0</span></span>
-          </div>
-          <div class="flex justify-between items-center">
-            <span class="text-slate-400">國道通行費 (eTag)：</span>
-            <span class="mono font-black text-white bg-sky-700 border border-sky-500 px-2 py-0.5 rounded-lg shadow-xs">NT$ <span id="chkTollVal">0</span></span>
-          </div>
-          <div class="flex justify-between border-t border-slate-700/80 pt-1 text-sm font-black">
-            <span>應收總計：</span>
-            <span id="chkTotalWrap" class="mono text-amber-400">NT$ <span id="chkTotalVal">0</span></span>
-          </div>
+</div>
+
+<!-- 下車結算視窗 -->
+<div id="checkoutModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-2.5 overflow-y-auto">
+  <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-sm p-3.5 shadow-2xl border border-slate-700 flex flex-col max-h-[92dvh] my-auto">
+    <div class="flex items-center justify-between border-b border-slate-700/80 pb-2 mb-2.5 shrink-0">
+      <h3 class="font-black text-base text-amber-400">⏹ 下車結算確認</h3>
+      <button type="button" onclick="cancelCheckoutModal()" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto space-y-2.5 pr-0.5">
+      <div class="bg-[#0d1424] rounded-2xl p-2.5 border border-slate-700/70 space-y-1 text-xs">
+        <div class="flex justify-between">
+          <span class="text-slate-400">跳錶基本車資：</span>
+          <span class="mono font-bold text-slate-100">NT$ <span id="chkMeterVal">0</span></span>
         </div>
-
-        <div class="space-y-1">
-          <div class="text-[11px] font-bold text-slate-400">🎟️ 國道通行費手動微調（元）</div>
-          <div class="grid grid-cols-6 gap-1">
-            <button type="button" onclick="addCheckoutToll(20)" class="py-1.5 rounded-xl bg-sky-300 hover:bg-sky-200 border border-sky-200 text-[11px] font-black text-slate-950 shadow-xs">+20</button>
-            <button type="button" onclick="addCheckoutToll(40)" class="py-1.5 rounded-xl bg-sky-300 hover:bg-sky-200 border border-sky-200 text-[11px] font-black text-slate-950 shadow-xs">+40</button>
-            <button type="button" onclick="addCheckoutToll(60)" class="py-1.5 rounded-xl bg-sky-300 hover:bg-sky-200 border border-sky-200 text-[11px] font-black text-slate-950 shadow-xs">+60</button>
-            <button type="button" onclick="addCheckoutToll(100)" class="py-1.5 rounded-xl bg-sky-300 hover:bg-sky-200 border border-sky-200 text-[11px] font-black text-slate-950 shadow-xs">+100</button>
-            <button type="button" onclick="openCustomTollModal('checkout')" class="py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 border border-amber-300 text-[11px] font-black text-slate-950 shadow-xs">自訂</button>
-            <button type="button" onclick="resetCheckoutToll()" class="py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-400 text-[11px] font-black text-white shadow-xs">歸零</button>
-          </div>
+        <div class="flex justify-between items-center">
+          <span class="text-slate-400">國道通行費 (eTag)：</span>
+          <span class="mono font-black text-white bg-sky-700 border border-sky-500 px-2 py-0.5 rounded-lg shadow-xs">NT$ <span id="chkTollVal">0</span></span>
         </div>
-
-        <div class="space-y-1">
-          <div class="text-[11px] font-bold text-slate-400">🏷️ 優惠折扣 / 去零頭</div>
-          <div class="grid grid-cols-5 gap-1">
-            <button type="button" onclick="applyDiscount('round10')" class="py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 border border-emerald-300 text-[11px] font-black text-slate-950 shadow-xs">去零頭</button>
-            <button type="button" onclick="applyDiscount(0.95)" class="py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-black text-slate-200">95折</button>
-            <button type="button" onclick="applyDiscount(0.9)" class="py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-black text-slate-200">9折</button>
-            <button type="button" onclick="applyDiscount(0.85)" class="py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-black text-slate-200">85折</button>
-            <button type="button" onclick="applyDiscount(0.8)" class="py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-black text-slate-200">8折</button>
-          </div>
-        </div>
-
-        <div class="space-y-1">
-          <div class="text-[11px] font-bold text-slate-400">💰 實收車資金額（可直接輸入約定包車價）</div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="adjustCheckoutAmount(-10)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-sm">-10</button>
-            <input type="number" id="chkFinalAmount" class="mono flex-1 min-w-0 text-center text-2xl font-black py-1.5 px-2 rounded-xl bg-[#0d1424] border border-amber-400/70 text-amber-400 focus:outline-none">
-            <button type="button" onclick="adjustCheckoutAmount(10)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-sm">+10</button>
-          </div>
+        <div class="flex justify-between border-t border-slate-700/80 pt-1 text-sm font-black">
+          <span>應收總計：</span>
+          <span id="chkTotalWrap" class="mono text-amber-400">NT$ <span id="chkTotalVal">0</span></span>
         </div>
       </div>
 
-      <button type="button" onclick="confirmCheckout()" class="mt-2.5 shrink-0 w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-base font-black shadow-lg flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
-        <span>✅</span><span>確認結算並存入紀錄</span>
+      <div class="space-y-1">
+        <div class="text-[11px] font-bold text-slate-400">🎟️ 國道通行費手動微調（元）</div>
+        <div class="grid grid-cols-6 gap-1">
+          <button type="button" onclick="addCheckoutToll(20)" class="py-1.5 rounded-xl bg-sky-300 hover:bg-sky-200 border border-sky-200 text-[11px] font-black text-slate-950 shadow-xs">+20</button>
+          <button type="button" onclick="addCheckoutToll(40)" class="py-1.5 rounded-xl bg-sky-300 hover:bg-sky-200 border border-sky-200 text-[11px] font-black text-slate-950 shadow-xs">+40</button>
+          <button type="button" onclick="addCheckoutToll(60)" class="py-1.5 rounded-xl bg-sky-300 hover:bg-sky-200 border border-sky-200 text-[11px] font-black text-slate-950 shadow-xs">+60</button>
+          <button type="button" onclick="addCheckoutToll(100)" class="py-1.5 rounded-xl bg-sky-300 hover:bg-sky-200 border border-sky-200 text-[11px] font-black text-slate-950 shadow-xs">+100</button>
+          <button type="button" onclick="openCustomTollModal('checkout')" class="py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 border border-amber-300 text-[11px] font-black text-slate-950 shadow-xs">自訂</button>
+          <button type="button" onclick="resetCheckoutToll()" class="py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-400 text-[11px] font-black text-white shadow-xs">歸零</button>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <div class="text-[11px] font-bold text-slate-400">🏷️ 優惠折扣 / 去零頭</div>
+        <div class="grid grid-cols-5 gap-1">
+          <button type="button" onclick="applyDiscount('round10')" class="py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 border border-emerald-300 text-[11px] font-black text-slate-950 shadow-xs">去零頭</button>
+          <button type="button" onclick="applyDiscount(0.95)" class="py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-black text-slate-200">95折</button>
+          <button type="button" onclick="applyDiscount(0.9)" class="py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-black text-slate-200">9折</button>
+          <button type="button" onclick="applyDiscount(0.85)" class="py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-black text-slate-200">85折</button>
+          <button type="button" onclick="applyDiscount(0.8)" class="py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-black text-slate-200">8折</button>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <div class="text-[11px] font-bold text-slate-400">💰 實收車資金額（可直接輸入約定包車價）</div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="adjustCheckoutAmount(-10)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-sm">-10</button>
+          <input type="number" id="chkFinalAmount" class="mono flex-1 min-w-0 text-center text-2xl font-black py-1.5 px-2 rounded-xl bg-[#0d1424] border border-amber-400/70 text-amber-400 focus:outline-none">
+          <button type="button" onclick="adjustCheckoutAmount(10)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-sm">+10</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" onclick="confirmCheckout()" class="mt-2.5 shrink-0 w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-base font-black shadow-lg flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+      <span>✅</span><span>確認結算並存入紀錄</span>
+    </button>
+  </div>
+</div>
+
+<!-- 58mm 收據列印視窗 -->
+<div id="receiptModal" class="hidden fixed inset-0 z-[60] bg-black/75 flex items-center justify-center p-2.5 overflow-y-auto">
+  <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-sm p-3.5 shadow-2xl border border-slate-700 flex flex-col max-h-[92dvh] my-auto">
+    <div class="flex items-center justify-between border-b border-slate-700/80 pb-2 mb-2.5 shrink-0">
+      <h3 class="font-black text-base text-amber-400">🧾 58mm 乘車收據</h3>
+      <button type="button" onclick="closeModal('receiptModal')" class="w-8 h-8 rounded-full bg-slate-800 font-bold">✕</button>
+    </div>
+    <div class="flex-1 overflow-y-auto py-1">
+      <div id="receiptPrintArea" class="w-[220px] mx-auto bg-white text-black p-3 rounded-lg font-mono text-xs leading-relaxed"></div>
+    </div>
+    <div class="grid grid-cols-2 gap-2 mt-2.5 shrink-0">
+      <button type="button" onclick="printRawBT()" class="py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-black shadow">
+        🖨️ RawBT 藍牙直印
+      </button>
+      <button type="button" onclick="window.print()" class="py-2.5 rounded-xl bg-slate-700 text-white text-xs font-black">
+        瀏覽器列印
       </button>
     </div>
   </div>
+</div>
 
-  <!-- 58mm 收據列印視窗 -->
-  <div id="receiptModal" class="hidden fixed inset-0 z-[60] bg-black/75 flex items-center justify-center p-2.5 overflow-y-auto">
-    <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-sm p-3.5 shadow-2xl border border-slate-700 flex flex-col max-h-[92dvh] my-auto">
-      <div class="flex items-center justify-between border-b border-slate-700/80 pb-2 mb-2.5 shrink-0">
-        <h3 class="font-black text-base text-amber-400">🧾 58mm 乘車收據</h3>
-        <button type="button" onclick="closeModal('receiptModal')" class="w-8 h-8 rounded-full bg-slate-800 font-bold">✕</button>
-      </div>
-      <div class="flex-1 overflow-y-auto py-1">
-        <div id="receiptPrintArea" class="w-[220px] mx-auto bg-white text-black p-3 rounded-lg font-mono text-xs leading-relaxed"></div>
-      </div>
-      <div class="grid grid-cols-2 gap-2 mt-2.5 shrink-0">
-        <button type="button" onclick="printRawBT()" class="py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-black shadow">
-          🖨️ RawBT 藍牙直印
-        </button>
-        <button type="button" onclick="window.print()" class="py-2.5 rounded-xl bg-slate-700 text-white text-xs font-black">
-          瀏覽器列印
-        </button>
-      </div>
+<!-- 行程紀錄視窗 -->
+<div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
+  <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-md p-4 shadow-2xl border border-slate-700 flex flex-col max-h-[88vh]">
+    <div class="flex items-center justify-between border-b border-slate-700/80 pb-2.5 mb-2.5">
+      <h3 class="font-black text-base text-amber-400">📋 行程紀錄清單</h3>
+      <button type="button" onclick="closeModal('historyModal')" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
     </div>
+    <div id="historyListContainer" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+    <button type="button" onclick="clearHistoryListOnly()" class="mt-3 w-full py-2.5 rounded-xl bg-rose-950/70 text-rose-300 border border-rose-700/60 text-xs font-extrabold">
+      🗑️ 清空行程紀錄清單（不影響報表數據）
+    </button>
   </div>
+</div>
 
-  <!-- 行程紀錄視窗 -->
-  <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
-    <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-md p-4 shadow-2xl border border-slate-700 flex flex-col max-h-[88vh]">
-      <div class="flex items-center justify-between border-b border-slate-700/80 pb-2.5 mb-2.5">
-        <h3 class="font-black text-base text-amber-400">📋 行程紀錄清單</h3>
-        <button type="button" onclick="closeModal('historyModal')" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
-      </div>
-      <div id="historyListContainer" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
-      <button type="button" onclick="clearHistoryListOnly()" class="mt-3 w-full py-2.5 rounded-xl bg-rose-950/70 text-rose-300 border border-rose-700/60 text-xs font-extrabold">
-        🗑️ 清空行程紀錄清單（不影響報表數據）
+<!-- 營運報表視窗 -->
+<div id="reportModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
+  <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-md p-4 shadow-2xl border border-slate-700 flex flex-col max-h-[90vh]">
+    <div class="flex items-center justify-between border-b border-slate-700/80 pb-2.5 mb-2.5">
+      <h3 class="font-black text-base text-amber-400">📊 營運統計報表</h3>
+      <button type="button" onclick="closeModal('reportModal')" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
+    </div>
+
+    <div class="grid grid-cols-3 gap-1.5 mb-2.5">
+      <button type="button" id="tabReportDay" onclick="switchReportPeriod('day')" class="py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">📅 日報表</button>
+      <button type="button" id="tabReportMonth" onclick="switchReportPeriod('month')" class="py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-black">📆 月報表</button>
+      <button type="button" id="tabReportYear" onclick="switchReportPeriod('year')" class="py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-black">🗓️ 年度報表</button>
+    </div>
+
+    <div class="flex items-center justify-between bg-[#0d1424] rounded-xl px-3 py-2 mb-2.5 border border-slate-700/70">
+      <button type="button" onclick="moveReportOffset(-1)" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-xs font-bold">◀ 上一期</button>
+      <span id="reportPeriodTitle" class="mono text-sm font-black text-amber-400">2026-11-26</span>
+      <button type="button" onclick="moveReportOffset(1)" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-xs font-bold">下一期 ▶</button>
+    </div>
+
+    <div id="reportContentArea" class="flex-1 overflow-y-auto space-y-2.5"></div>
+
+    <div class="grid grid-cols-2 gap-2 mt-3">
+      <button type="button" onclick="exportReportCSV()" class="py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-black">
+        📥 匯出 Excel CSV
+      </button>
+      <button type="button" onclick="printShiftReceipt()" class="py-2.5 rounded-xl bg-slate-700 text-white text-xs font-black">
+        🖨️ 列印交班統計單
       </button>
     </div>
+    <button type="button" onclick="clearReportStatsOnly()" class="mt-2 w-full py-2.5 rounded-xl bg-rose-950/70 text-rose-300 border border-rose-700/60 text-xs font-extrabold">
+      🗑️ 清除報表統計數據（保留行程紀錄）
+    </button>
   </div>
+</div>
 
-  <!-- 營運報表視窗 -->
-  <div id="reportModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
-    <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-md p-4 shadow-2xl border border-slate-700 flex flex-col max-h-[90vh]">
-      <div class="flex items-center justify-between border-b border-slate-700/80 pb-2.5 mb-2.5">
-        <h3 class="font-black text-base text-amber-400">📊 營運統計報表</h3>
-        <button type="button" onclick="closeModal('reportModal')" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
-      </div>
-
-      <div class="grid grid-cols-3 gap-1.5 mb-2.5">
-        <button type="button" id="tabReportDay" onclick="switchReportPeriod('day')" class="py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">📅 日報表</button>
-        <button type="button" id="tabReportMonth" onclick="switchReportPeriod('month')" class="py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-black">📆 月報表</button>
-        <button type="button" id="tabReportYear" onclick="switchReportPeriod('year')" class="py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-black">🗓️ 年度報表</button>
-      </div>
-
-      <div class="flex items-center justify-between bg-[#0d1424] rounded-xl px-3 py-2 mb-2.5 border border-slate-700/70">
-        <button type="button" onclick="moveReportOffset(-1)" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-xs font-bold">◀ 上一期</button>
-        <span id="reportPeriodTitle" class="mono text-sm font-black text-amber-400">2026-11-26</span>
-        <button type="button" onclick="moveReportOffset(1)" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-xs font-bold">下一期 ▶</button>
-      </div>
-
-      <div id="reportContentArea" class="flex-1 overflow-y-auto space-y-2.5"></div>
-
-      <div class="grid grid-cols-2 gap-2 mt-3">
-        <button type="button" onclick="exportReportCSV()" class="py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-black">
-          📥 匯出 Excel CSV
-        </button>
-        <button type="button" onclick="printShiftReceipt()" class="py-2.5 rounded-xl bg-slate-700 text-white text-xs font-black">
-          🖨️ 列印交班統計單
-        </button>
-      </div>
-      <button type="button" onclick="clearReportStatsOnly()" class="mt-2 w-full py-2.5 rounded-xl bg-rose-950/70 text-rose-300 border border-rose-700/60 text-xs font-extrabold">
-        🗑️ 清除報表統計數據（保留行程紀錄）
-      </button>
+<!-- 系統設定視窗 -->
+<div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
+  <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-md p-4 shadow-2xl border border-slate-700 flex flex-col max-h-[90vh]">
+    <div class="flex items-center justify-between border-b border-slate-700/80 pb-2.5 mb-2.5">
+      <h3 class="font-black text-base text-amber-400">⚙️ 費率與系統設定</h3>
+      <button type="button" onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
     </div>
-  </div>
 
-  <!-- 系統設定視窗 -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
-    <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-md p-4 shadow-2xl border border-slate-700 flex flex-col max-h-[90vh]">
-      <div class="flex items-center justify-between border-b border-slate-700/80 pb-2.5 mb-2.5">
-        <h3 class="font-black text-base text-amber-400">⚙️ 費率與系統設定</h3>
-        <button type="button" onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
-      </div>
+    <div class="flex-1 overflow-y-auto space-y-3 pr-1 text-xs">
+      <div class="bg-[#0d1424] rounded-2xl border border-slate-700/70 p-3 space-y-2.5">
+        <div class="text-xs font-black text-sky-400">🖥️ 畫面與提示音效</div>
 
-      <div class="flex-1 overflow-y-auto space-y-3 pr-1 text-xs">
-        <div class="bg-[#0d1424] rounded-2xl border border-slate-700/70 p-3 space-y-2.5">
-          <div class="text-xs font-black text-sky-400">🖥️ 畫面與提示音效</div>
-
-          <div class="space-y-1.5">
-            <label class="block text-[11px] font-bold text-slate-300">畫面外觀日夜模式</label>
-            <div id="segThemeMode" class="grid grid-cols-3 gap-1.5">
-              <button type="button" data-val="auto" onclick="selectThemeMode('auto')" class="py-2 px-1.5 rounded-xl text-[11px] font-black border transition active:scale-95">🌗 日夜自動</button>
-              <button type="button" data-val="light" onclick="selectThemeMode('light')" class="py-2 px-1.5 rounded-xl text-[11px] font-black border transition active:scale-95">☀️ 全天淺色</button>
-              <button type="button" data-val="dark" onclick="selectThemeMode('dark')" class="py-2 px-1.5 rounded-xl text-[11px] font-black border transition active:scale-95">🌙 全天深色</button>
-            </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <label class="block text-[11px] font-bold text-slate-300">跳錶提示音效（85% 響亮＋平板防休眠保活）</label>
-            <div id="segSound" class="grid grid-cols-2 gap-1.5">
-              <button type="button" data-val="on" onclick="selectSoundMode('on')" class="py-2 px-2 rounded-xl text-xs font-black border transition active:scale-95">🔊 開啟提示音</button>
-              <button type="button" data-val="off" onclick="selectSoundMode('off')" class="py-2 px-2 rounded-xl text-xs font-black border transition active:scale-95">🔇 靜音</button>
-            </div>
+        <div class="space-y-1.5">
+          <label class="block text-[11px] font-bold text-slate-300">畫面外觀日夜模式</label>
+          <div id="segThemeMode" class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-val="auto" onclick="selectThemeMode('auto')" class="py-2 px-1.5 rounded-xl text-[11px] font-black border transition active:scale-95">🌗 日夜自動</button>
+            <button type="button" data-val="light" onclick="selectThemeMode('light')" class="py-2 px-1.5 rounded-xl text-[11px] font-black border transition active:scale-95">☀️ 全天淺色</button>
+            <button type="button" data-val="dark" onclick="selectThemeMode('dark')" class="py-2 px-1.5 rounded-xl text-[11px] font-black border transition active:scale-95">🌙 全天深色</button>
           </div>
         </div>
 
-        <div class="bg-[#0d1424] rounded-2xl border border-slate-700/70 p-3 space-y-2.5">
-          <div class="text-xs font-black text-amber-400">🚕 計費模式與費率參數</div>
-
-          <div class="space-y-1.5">
-            <label class="block text-[11px] font-bold text-slate-300">計費模式切換</label>
-            <div id="segBillingMode" class="grid grid-cols-2 gap-1.5">
-              <button type="button" data-val="taxi" onclick="selectBillingMode('taxi')" class="py-2 px-1.5 rounded-xl text-[11px] font-black border transition active:scale-95">🚕 傳統跳錶制</button>
-              <button type="button" data-val="uber" onclick="selectBillingMode('uber')" class="py-2 px-1.5 rounded-xl text-[11px] font-black border transition active:scale-95">🚗 平台雙計制</button>
-            </div>
+        <div class="space-y-1.5">
+          <label class="block text-[11px] font-bold text-slate-300">跳錶提示音效（85% 響亮＋平板防休眠保活）</label>
+          <div id="segSound" class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-val="on" onclick="selectSoundMode('on')" class="py-2 px-2 rounded-xl text-xs font-black border transition active:scale-95">🔊 開啟提示音</button>
+            <button type="button" data-val="off" onclick="selectSoundMode('off')" class="py-2 px-2 rounded-xl text-xs font-black border transition active:scale-95">🔇 靜音</button>
           </div>
+        </div>
+      </div>
 
-          <div id="taxiRateFields" class="grid grid-cols-2 gap-2.5 pt-1">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-300 mb-1">起跳金額 (元)</label>
-              <input type="number" id="setBaseFare" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-300 mb-1">起跳里程 (公尺)</label>
-              <input type="number" id="setBaseDist" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-300 mb-1">續跳距離 (公尺)</label>
-              <input type="number" id="setStepDist" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-300 mb-1">續跳金額 (元)</label>
-              <input type="number" id="setStepFare" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-300 mb-1">延滯計時 (秒)</label>
-              <input type="number" id="setWaitSec" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-300 mb-1">延滯金額 (元)</label>
-              <input type="number" id="setWaitFare" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-300 mb-1">夜間加成金額 (元)</label>
-              <input type="number" id="setNightAdd" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
-            </div>
-            <div class="space-y-1">
-              <label class="block text-[11px] font-bold text-slate-300">夜間加成時段</label>
-              <div id="segNightMode" class="grid grid-cols-2 gap-1">
-                <button type="button" data-val="auto" onclick="selectNightMode('auto')" class="py-2 px-1 rounded-xl text-[11px] font-black border transition active:scale-95">23~06時</button>
-                <button type="button" data-val="off" onclick="selectNightMode('off')" class="py-2 px-1 rounded-xl text-[11px] font-black border transition active:scale-95">關閉</button>
-              </div>
-            </div>
-          </div>
+      <div class="bg-[#0d1424] rounded-2xl border border-slate-700/70 p-3 space-y-2.5">
+        <div class="text-xs font-black text-amber-400">🚕 計費模式與費率參數</div>
 
-          <div id="uberRateFields" class="hidden grid grid-cols-2 gap-2.5 pt-1">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-300 mb-1">基本行程費用 (元)</label>
-              <input type="number" step="0.1" id="setUberBase" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-300 mb-1">最低行程費用 (元)</label>
-              <input type="number" step="1" id="setUberMin" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-300 mb-1">每公里費用 (元/km)</label>
-              <input type="number" step="0.1" id="setUberPerKm" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-300 mb-1">每分鐘費用 (元/分)</label>
-              <input type="number" step="0.1" id="setUberPerMin" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-300 mb-1">平台處理費 (元)</label>
-              <input type="number" step="1" id="setUberServiceFee" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-300 mb-1">加成倍數 (預設 1.0)</label>
-              <input type="number" step="0.1" min="1" id="setUberSurge" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
-            </div>
-            <p class="col-span-2 text-[10px] text-slate-400 leading-relaxed">
-              ※ 公式：max(最低費用, (基本費 + 公里×每公里費 + 行車分鐘×每分鐘費) × 倍數) + 處理費 + 國道 eTag
-            </p>
+        <div class="space-y-1.5">
+          <label class="block text-[11px] font-bold text-slate-300">計費模式切換</label>
+          <div id="segBillingMode" class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-val="taxi" onclick="selectBillingMode('taxi')" class="py-2 px-1.5 rounded-xl text-[11px] font-black border transition active:scale-95">🚕 傳統跳錶制</button>
+            <button type="button" data-val="uber" onclick="selectBillingMode('uber')" class="py-2 px-1.5 rounded-xl text-[11px] font-black border transition active:scale-95">🚗 平台雙計制</button>
           </div>
         </div>
 
-        <div class="bg-[#0d1424] rounded-2xl border border-slate-700/70 p-3 space-y-2.5">
-          <div class="text-xs font-black text-emerald-400">🧾 收據與列印設定</div>
-
+        <div id="taxiRateFields" class="grid grid-cols-2 gap-2.5 pt-1">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">起跳金額 (元)</label>
+            <input type="number" id="setBaseFare" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">起跳里程 (公尺)</label>
+            <input type="number" id="setBaseDist" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">續跳距離 (公尺)</label>
+            <input type="number" id="setStepDist" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">續跳金額 (元)</label>
+            <input type="number" id="setStepFare" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">延滯計時 (秒)</label>
+            <input type="number" id="setWaitSec" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">延滯金額 (元)</label>
+            <input type="number" id="setWaitFare" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">夜間加成金額 (元)</label>
+            <input type="number" id="setNightAdd" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
+          </div>
           <div class="space-y-1">
-            <label class="block text-[11px] font-bold text-slate-300">結算自動彈出收據</label>
-            <div id="segAutoReceipt" class="grid grid-cols-2 gap-1.5">
-              <button type="button" data-val="on" onclick="selectAutoReceipt('on')" class="py-2 px-1 rounded-xl text-[11px] font-black border transition active:scale-95">開啟</button>
-              <button type="button" data-val="off" onclick="selectAutoReceipt('off')" class="py-2 px-1 rounded-xl text-[11px] font-black border transition active:scale-95">關閉</button>
+            <label class="block text-[11px] font-bold text-slate-300">夜間加成時段</label>
+            <div id="segNightMode" class="grid grid-cols-2 gap-1">
+              <button type="button" data-val="auto" onclick="selectNightMode('auto')" class="py-2 px-1 rounded-xl text-[11px] font-black border transition active:scale-95">23~06時</button>
+              <button type="button" data-val="off" onclick="selectNightMode('off')" class="py-2 px-1 rounded-xl text-[11px] font-black border transition active:scale-95">關閉</button>
             </div>
           </div>
+        </div>
 
-          <div id="receiptInfoFields" class="space-y-2 pt-2 border-t border-slate-700/60">
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-300 mb-1">收據抬頭（車隊/車行）</label>
-                <input type="text" id="setFleet" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-emerald-400">
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-300 mb-1">車牌號碼</label>
-                <input type="text" id="setPlate" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-emerald-400">
-              </div>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-300 mb-1">駕駛姓名 / 服務電話</label>
-              <input type="text" id="setDriver" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-emerald-400">
-            </div>
+        <div id="uberRateFields" class="hidden grid grid-cols-2 gap-2.5 pt-1">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">基本行程費用 (元)</label>
+            <input type="number" step="0.1" id="setUberBase" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
           </div>
-          <p id="receiptInfoHint" class="text-[11px] text-slate-400 leading-relaxed">
-            ※ 啟用「結算自動彈出收據」後，才會顯示收據抬頭、車號與駕駛資訊欄位。
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">最低行程費用 (元)</label>
+            <input type="number" step="1" id="setUberMin" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">每公里費用 (元/km)</label>
+            <input type="number" step="0.1" id="setUberPerKm" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">每分鐘費用 (元/分)</label>
+            <input type="number" step="0.1" id="setUberPerMin" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">平台處理費 (元)</label>
+            <input type="number" step="1" id="setUberServiceFee" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">加成倍數 (預設 1.0)</label>
+            <input type="number" step="0.1" min="1" id="setUberSurge" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-amber-400">
+          </div>
+          <p class="col-span-2 text-[10px] text-slate-400 leading-relaxed">
+            ※ 公式：max(最低費用, (基本費 + 公里×每公里費 + 行車分鐘×每分鐘費) × 倍數) + 處理費 + 國道 eTag
           </p>
         </div>
+      </div>
 
-        <div class="pt-1 space-y-2">
-          <button type="button" onclick="confirmAndCloseSettings()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-black flex items-center justify-center gap-1.5 shadow-lg transition active:scale-[0.98]">
-            <span>✅</span><span>儲存設定並套用</span>
-          </button>
+      <div class="bg-[#0d1424] rounded-2xl border border-sky-500/40 p-3 space-y-2.5">
+        <div class="text-xs font-black text-sky-400">📍 Google KEY 精準試算設定</div>
+        <label class="flex items-center justify-between gap-3 rounded-xl bg-[#151e32] border border-sky-500/30 p-3">
+          <span class="text-xs font-bold text-slate-100">啟用 Google KEY 車資試算</span>
+          <input type="checkbox" id="setGoogleFareEnabled" onchange="saveSettings()" class="w-5 h-5 accent-sky-500">
+        </label>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1">Google Geocoding API Key</label>
+          <input type="password" id="setGoogleGeocodingKey" autocomplete="off" placeholder="貼上自己的 Google API Key" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-sky-400">
+        </div>
+        <p class="text-[10px] text-slate-400 leading-relaxed">只有開啟此開關且填入有效 Key，才能試算車資。地址必須由 Google 確認成功；Google 無法定位、門牌不符或 API 發生錯誤時，會停止試算，不改用免費圖資或模糊座標。GPS 目前位置及已選取的座標仍可作為起點／終點。請在 Google Cloud 設定 API 限制與用量通知。</p>
+      </div>
+
+      <div class="bg-[#0d1424] rounded-2xl border border-slate-700/70 p-3 space-y-2.5">
+        <div class="text-xs font-black text-emerald-400">🧾 收據與列印設定</div>
+
+        <div class="space-y-1">
+          <label class="block text-[11px] font-bold text-slate-300">結算自動彈出收據</label>
+          <div id="segAutoReceipt" class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-val="on" onclick="selectAutoReceipt('on')" class="py-2 px-1 rounded-xl text-[11px] font-black border transition active:scale-95">開啟</button>
+            <button type="button" data-val="off" onclick="selectAutoReceipt('off')" class="py-2 px-1 rounded-xl text-[11px] font-black border transition active:scale-95">關閉</button>
+          </div>
+        </div>
+
+        <div id="receiptInfoFields" class="space-y-2 pt-2 border-t border-slate-700/60">
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="exportBackupJson()" class="py-3 px-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95">
-              <span>💾</span><span>手動備份資料</span>
-            </button>
-            <button type="button" onclick="document.getElementById('backupFileInput').click()" class="py-3 px-2 rounded-xl bg-slate-700 hover:bg-slate-600 border border-slate-500/50 text-white font-black flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95">
-              <span>📂</span><span>還原備份資料</span>
-            </button>
-          </div>
-          <input type="file" id="backupFileInput" accept=".json" class="hidden" onchange="importBackupJson(event)">
-        </div>
-
-        <div class="bg-[#0d1424] rounded-2xl border border-sky-500/40 p-3 space-y-2">
-          <div class="flex items-center justify-between gap-2">
             <div>
-              <div class="text-xs font-black text-sky-400">🌐 車隊共享雲端地標庫</div>
-              <div id="sharedPoiSyncSubtext" class="text-[11px] text-slate-400 mt-0.5">開啟時自動同步版主收錄之公司門牌</div>
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">收據抬頭（車隊/車行）</label>
+              <input type="text" id="setFleet" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-emerald-400">
             </div>
-            <button type="button" onclick="syncSharedPoisFromCloud(true)" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black whitespace-nowrap shrink-0 shadow active:scale-95">
-              🔄 同步地標
-            </button>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">車牌號碼</label>
+              <input type="text" id="setPlate" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-emerald-400">
+            </div>
           </div>
-        </div>
-
-        <div class="bg-[#0d1424] rounded-2xl border border-slate-700/70 p-3 flex items-center justify-between gap-2">
           <div>
-            <div class="text-xs font-black text-slate-200">📱 目前程式版本：<span id="appVersionBadge" class="text-amber-400 mono">v1.0.24</span></div>
-            <div id="updateCheckSubtext" class="text-[11px] text-slate-400 mt-0.5">開啟時自動檢查雲端最新版本</div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">駕駛姓名 / 服務電話</label>
+            <input type="text" id="setDriver" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-emerald-400">
           </div>
-          <button type="button" onclick="checkAppUpdate(true)" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black whitespace-nowrap shrink-0 shadow active:scale-95">
-            🔄 檢查更新
-          </button>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 發現新版本更新通知視窗（GitHub APK 直連） -->
-  <div id="updateAvailableModal" class="hidden fixed inset-0 z-[75] bg-black/80 flex items-center justify-center p-4">
-    <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-sm p-4 shadow-2xl border border-amber-400/60 space-y-3">
-      <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
-        <h3 class="font-black text-base text-amber-400">🎉 發現新版本 <span id="newVersionTag" class="mono">v1.0.24</span></h3>
-        <button type="button" onclick="closeModal('updateAvailableModal')" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
-      </div>
-      <div class="bg-[#0d1424] rounded-2xl p-3 border border-slate-700/70 space-y-1.5 text-xs">
-        <div class="text-slate-400 font-bold">✨ 本次更新內容：</div>
-        <p id="newVersionNotes" class="text-slate-100 leading-relaxed whitespace-pre-line font-semibold">優化系統穩定性與操作體驗</p>
-      </div>
-      <p class="text-xs text-emerald-300 bg-emerald-950/50 border border-emerald-500/40 rounded-xl p-2.5 font-bold leading-relaxed">
-        ※ 點擊「立即下載 APK」後直接安裝覆蓋即可，<strong>原本的試用天數、解鎖狀態、報表與常用地點都會完整保留</strong>！
-      </p>
-      <div class="grid grid-cols-2 gap-2 pt-1">
-        <button type="button" onclick="closeModal('updateAvailableModal')" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">稍後再說</button>
-        <a id="newVersionDownloadBtn" href="https://github.com/kuokueifang-ship-it/YOUR_REPO/releases/latest/download/taximeter.apk" download="taximeter.apk" onclick="return handleNativeUpdateClick(event)" target="_blank" rel="noopener noreferrer" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black text-center flex items-center justify-center gap-1 shadow-lg">
-          <span>📥</span><span>立即下載 APK</span>
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- 自訂輸入視窗 -->
-  <div id="customInputModal" class="hidden fixed inset-0 z-[70] bg-black/75 flex items-center justify-center p-4">
-    <div class="bg-[#151e32] text-slate-100 rounded-2xl w-full max-w-xs p-4 shadow-xl border border-slate-700 space-y-3">
-      <h4 id="customInputTitle" class="font-black text-sm text-amber-400">請輸入內容</h4>
-      <input type="text" id="customInputVal" class="w-full text-center text-lg font-black py-2.5 px-3 rounded-xl bg-[#0d1424] border border-slate-600 text-white focus:outline-none focus:border-amber-400">
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="closeModal('customInputModal')" class="py-2 rounded-xl bg-slate-800 text-xs font-bold">取消</button>
-        <button type="button" id="customInputConfirmBtn" class="py-2 rounded-xl bg-emerald-600 text-white text-xs font-black">確定</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 新增常用點（簡稱＋完整地址）視窗 -->
-  <div id="addLandmarkModal" class="hidden fixed inset-0 z-[70] bg-black/75 flex items-center justify-center p-4">
-    <div class="bg-[#151e32] text-slate-100 rounded-2xl w-full max-w-sm p-4 shadow-xl border border-slate-700 space-y-3">
-      <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
-        <h4 class="font-black text-sm text-amber-400">📌 新增常用地點</h4>
-        <button type="button" onclick="closeModal('addLandmarkModal')" class="w-7 h-7 rounded-full bg-slate-800 text-xs font-bold text-slate-300">✕</button>
-      </div>
-      <div class="space-y-2.5 text-xs">
-        <div>
-          <label class="block font-bold text-slate-300 mb-1">1. 顯示簡稱（按鈕上顯示，簡短不佔版面）</label>
-          <input type="text" id="newLandmarkName" placeholder="例如：三峽公司、王先生家" class="w-full py-2.5 px-3 rounded-xl bg-[#0d1424] border border-slate-600 text-sm font-bold text-white focus:outline-none focus:border-emerald-400">
-        </div>
-        <div>
-          <label class="block font-bold text-slate-300 mb-1">2. 完整實際地址（導航與試算用）</label>
-          <input type="text" id="newLandmarkAddr" placeholder="例如：新北市三峽區介壽路一段316之2號" class="w-full py-2.5 px-3 rounded-xl bg-[#0d1424] border border-slate-600 text-sm text-white focus:outline-none focus:border-amber-400">
-        </div>
-        <p class="text-[11px] text-slate-400 leading-relaxed">
-          ※ 點選膠囊時會自動把「完整實際地址」帶入起終點；若第 2 欄留空則直接帶入第 1 欄名稱。
+        <p id="receiptInfoHint" class="text-[11px] text-slate-400 leading-relaxed">
+          ※ 啟用「結算自動彈出收據」後，才會顯示收據抬頭、車號與駕駛資訊欄位。
         </p>
       </div>
-      <div class="grid grid-cols-2 gap-2 pt-1">
-        <button type="button" onclick="closeModal('addLandmarkModal')" class="py-2.5 rounded-xl bg-slate-800 text-xs font-bold">取消</button>
-        <button type="button" onclick="saveNewLandmark()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">✅ 儲存常用點</button>
-      </div>
-    </div>
-  </div>
 
-  <!-- 自訂確認視窗 -->
-  <div id="customConfirmModal" class="hidden fixed inset-0 z-[70] bg-black/75 flex items-center justify-center p-4">
-    <div class="bg-[#151e32] text-slate-100 rounded-2xl w-full max-w-xs p-4 shadow-xl border border-slate-700 space-y-3 text-center">
-      <div class="text-2xl">⚠️</div>
-      <p id="customConfirmText" class="text-xs font-bold leading-relaxed whitespace-pre-line text-slate-200"></p>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="closeModal('customConfirmModal')" class="py-2 rounded-xl bg-slate-800 text-xs font-bold">取消</button>
-        <button type="button" id="customConfirmYesBtn" class="py-2 rounded-xl bg-rose-600 text-white text-xs font-black">確定執行</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 14 天試用與授權開通視窗 -->
-  <div id="trialLockOverlay" class="fixed inset-0 z-[95] bg-black/85 items-center justify-center p-4">
-    <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-amber-400/60 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-700/80 pb-2.5">
-        <h3 class="font-black text-base text-amber-400">🔐 計程助手・正式版授權</h3>
-        <button type="button" id="btnCloseTrialModal" onclick="closeTrialOverlay()" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
-      </div>
-      <p class="text-xs text-slate-300 leading-relaxed">
-        本軟體提供 <strong class="text-amber-400">14 天全功能免費試用</strong>。試用期滿後，請將下方「專屬設備碼」傳送給管理員取得授權開通碼。,每組售價:500元,終身使用權/免月租費/管理員LINE ID:0988985290。
-      </p>
-      <div class="bg-[#0d1424] rounded-2xl p-3 border border-slate-700 flex items-center justify-between gap-2">
-        <div>
-          <div class="text-[11px] text-slate-400 font-bold">📱 您的專屬設備碼</div>
-          <div id="lockDeviceIdText" class="mono text-base font-black text-sky-400 mt-0.5">TX-0000-0000</div>
+      <div class="pt-1 space-y-2">
+        <button type="button" onclick="confirmAndCloseSettings()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-black flex items-center justify-center gap-1.5 shadow-lg transition active:scale-[0.98]">
+          <span>✅</span><span>儲存設定並套用</span>
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="exportBackupJson()" class="py-3 px-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95">
+            <span>💾</span><span>手動備份資料</span>
+          </button>
+          <button type="button" onclick="document.getElementById('backupFileInput').click()" class="py-3 px-2 rounded-xl bg-slate-700 hover:bg-slate-600 border border-slate-500/50 text-white font-black flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95">
+            <span>📂</span><span>還原備份資料</span>
+          </button>
         </div>
-        <button type="button" onclick="copyDeviceIdForAdmin()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black shrink-0 active:scale-95">
-          複製設備碼
+        <input type="file" id="backupFileInput" accept=".json" class="hidden" onchange="importBackupJson(event)">
+      </div>
+
+      <div class="bg-[#0d1424] rounded-2xl border border-sky-500/40 p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-black text-sky-400">🌐 車隊共享雲端地標庫</div>
+            <div id="sharedPoiSyncSubtext" class="text-[11px] text-slate-400 mt-0.5">開啟時自動同步版主收錄之公司門牌</div>
+          </div>
+          <button type="button" onclick="syncSharedPoisFromCloud(true)" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black whitespace-nowrap shrink-0 shadow active:scale-95">
+            🔄 同步地標
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-[#0d1424] rounded-2xl border border-slate-700/70 p-3 flex items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-black text-slate-200">📱 目前程式版本：<span id="appVersionBadge" class="text-amber-400 mono">v1.0.25</span></div>
+          <div id="updateCheckSubtext" class="text-[11px] text-slate-400 mt-0.5">開啟時自動檢查雲端最新版本</div>
+        </div>
+        <button type="button" onclick="checkAppUpdate(true)" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black whitespace-nowrap shrink-0 shadow active:scale-95">
+          🔄 檢查更新
         </button>
       </div>
-      <div class="space-y-1.5">
-        <label class="block text-xs font-bold text-slate-300">🔑 請輸入 8 碼授權開通碼</label>
-        <input type="text" id="licenseKeyInput" onkeydown="if(event.key==='Enter'){event.preventDefault();submitLicenseUnlock();}" placeholder="例如：A1B2-C3D4" class="mono w-full text-center text-lg font-black uppercase py-2.5 px-3 rounded-xl bg-[#0d1424] border border-amber-400/60 text-amber-300 focus:outline-none">
-      </div>
-      <button type="button" id="btnSubmitLicenseUnlock" onclick="submitLicenseUnlock()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-base font-black shadow-lg active:scale-[0.98] cursor-pointer">
-        ✅ 立即驗證並開通
-      </button>
     </div>
   </div>
+</div>
 
-  <!-- 浮動提示訊息 -->
-  <div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] bg-slate-900/95 border border-amber-400/50 text-amber-300 text-xs font-bold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap"></div>
+<!-- 發現新版本更新通知視窗（GitHub APK 直連） -->
+<div id="updateAvailableModal" class="hidden fixed inset-0 z-[75] bg-black/80 flex items-center justify-center p-4">
+  <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-sm p-4 shadow-2xl border border-amber-400/60 space-y-3">
+    <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
+      <h3 class="font-black text-base text-amber-400">🎉 發現新版本 <span id="newVersionTag" class="mono">v1.0.25</span></h3>
+      <button type="button" onclick="closeModal('updateAvailableModal')" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
+    </div>
+    <div class="bg-[#0d1424] rounded-2xl p-3 border border-slate-700/70 space-y-1.5 text-xs">
+      <div class="text-slate-400 font-bold">✨ 本次更新內容：</div>
+      <p id="newVersionNotes" class="text-slate-100 leading-relaxed whitespace-pre-line font-semibold">優化系統穩定性與操作體驗</p>
+    </div>
+    <p class="text-xs text-emerald-300 bg-emerald-950/50 border border-emerald-500/40 rounded-xl p-2.5 font-bold leading-relaxed">
+      ※ 點擊「立即下載 APK」後直接安裝覆蓋即可，<strong>原本的試用天數、解鎖狀態、報表與常用地點都會完整保留</strong>！
+    </p>
+    <div class="grid grid-cols-2 gap-2 pt-1">
+      <button type="button" onclick="closeModal('updateAvailableModal')" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">稍後再說</button>
+      <a id="newVersionDownloadBtn" href="https://github.com/kuokueifang-ship-it/YOUR_REPO/releases/latest/download/taximeter.apk" download="taximeter.apk" onclick="return handleNativeUpdateClick(event)" target="_blank" rel="noopener noreferrer" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black text-center flex items-center justify-center gap-1 shadow-lg">
+        <span>📥</span><span>立即下載 APK</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- 自訂輸入視窗 -->
+<div id="customInputModal" class="hidden fixed inset-0 z-[70] bg-black/75 flex items-center justify-center p-4">
+  <div class="bg-[#151e32] text-slate-100 rounded-2xl w-full max-w-xs p-4 shadow-xl border border-slate-700 space-y-3">
+    <h4 id="customInputTitle" class="font-black text-sm text-amber-400">請輸入內容</h4>
+    <input type="text" id="customInputVal" class="w-full text-center text-lg font-black py-2.5 px-3 rounded-xl bg-[#0d1424] border border-slate-600 text-white focus:outline-none focus:border-amber-400">
+    <div class="grid grid-cols-2 gap-2">
+      <button type="button" onclick="closeModal('customInputModal')" class="py-2 rounded-xl bg-slate-800 text-xs font-bold">取消</button>
+      <button type="button" id="customInputConfirmBtn" class="py-2 rounded-xl bg-emerald-600 text-white text-xs font-black">確定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 新增常用點（簡稱＋完整地址）視窗 -->
+<div id="addLandmarkModal" class="hidden fixed inset-0 z-[70] bg-black/75 flex items-center justify-center p-4">
+  <div class="bg-[#151e32] text-slate-100 rounded-2xl w-full max-w-sm p-4 shadow-xl border border-slate-700 space-y-3">
+    <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
+      <h4 class="font-black text-sm text-amber-400">📌 新增常用地點</h4>
+      <button type="button" onclick="closeModal('addLandmarkModal')" class="w-7 h-7 rounded-full bg-slate-800 text-xs font-bold text-slate-300">✕</button>
+    </div>
+    <div class="space-y-2.5 text-xs">
+      <div>
+        <label class="block font-bold text-slate-300 mb-1">1. 顯示簡稱（按鈕上顯示，簡短不佔版面）</label>
+        <input type="text" id="newLandmarkName" placeholder="例如：三峽公司、王先生家" class="w-full py-2.5 px-3 rounded-xl bg-[#0d1424] border border-slate-600 text-sm font-bold text-white focus:outline-none focus:border-emerald-400">
+      </div>
+      <div>
+        <label class="block font-bold text-slate-300 mb-1">2. 完整實際地址（導航與試算用）</label>
+        <input type="text" id="newLandmarkAddr" placeholder="例如：新北市三峽區介壽路一段316之2號" class="w-full py-2.5 px-3 rounded-xl bg-[#0d1424] border border-slate-600 text-sm text-white focus:outline-none focus:border-amber-400">
+      </div>
+      <p class="text-[11px] text-slate-400 leading-relaxed">
+        ※ 點選膠囊時會自動把「完整實際地址」帶入起終點；若第 2 欄留空則直接帶入第 1 欄名稱。
+      </p>
+    </div>
+    <div class="grid grid-cols-2 gap-2 pt-1">
+      <button type="button" onclick="closeModal('addLandmarkModal')" class="py-2.5 rounded-xl bg-slate-800 text-xs font-bold">取消</button>
+      <button type="button" onclick="saveNewLandmark()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">✅ 儲存常用點</button>
+    </div>
+  </div>
+</div>
+
+<!-- 自訂確認視窗 -->
+<div id="customConfirmModal" class="hidden fixed inset-0 z-[70] bg-black/75 flex items-center justify-center p-4">
+  <div class="bg-[#151e32] text-slate-100 rounded-2xl w-full max-w-xs p-4 shadow-xl border border-slate-700 space-y-3 text-center">
+    <div class="text-2xl">⚠️</div>
+    <p id="customConfirmText" class="text-xs font-bold leading-relaxed whitespace-pre-line text-slate-200"></p>
+    <div class="grid grid-cols-2 gap-2">
+      <button type="button" onclick="closeModal('customConfirmModal')" class="py-2 rounded-xl bg-slate-800 text-xs font-bold">取消</button>
+      <button type="button" id="customConfirmYesBtn" class="py-2 rounded-xl bg-rose-600 text-white text-xs font-black">確定執行</button>
+    </div>
+  </div>
+</div>
+
+<!-- 14 天試用與授權開通視窗 -->
+<div id="trialLockOverlay" class="fixed inset-0 z-[95] bg-black/85 items-center justify-center p-4">
+  <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-amber-400/60 space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-700/80 pb-2.5">
+      <h3 class="font-black text-base text-amber-400">🔐 計程助手・正式版授權</h3>
+      <button type="button" id="btnCloseTrialModal" onclick="closeTrialOverlay()" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
+    </div>
+    <p class="text-xs text-slate-300 leading-relaxed">
+      本軟體提供 <strong class="text-amber-400">14 天全功能免費試用</strong>。試用期滿後，請將下方「專屬設備碼」傳送給管理員取得授權開通碼。,每組售價:500元,終身使用權/免月租費/管理員LINE ID:0988985290。
+    </p>
+    <div class="bg-[#0d1424] rounded-2xl p-3 border border-slate-700 flex items-center justify-between gap-2">
+      <div>
+        <div class="text-[11px] text-slate-400 font-bold">📱 您的專屬設備碼</div>
+        <div id="lockDeviceIdText" class="mono text-base font-black text-sky-400 mt-0.5">TX-0000-0000</div>
+      </div>
+      <button type="button" onclick="copyDeviceIdForAdmin()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black shrink-0 active:scale-95">
+        複製設備碼
+      </button>
+    </div>
+    <div class="space-y-1.5">
+      <label class="block text-xs font-bold text-slate-300">🔑 請輸入 8 碼授權開通碼</label>
+      <input type="text" id="licenseKeyInput" onkeydown="if(event.key==='Enter'){event.preventDefault();submitLicenseUnlock();}" placeholder="例如：A1B2-C3D4" class="mono w-full text-center text-lg font-black uppercase py-2.5 px-3 rounded-xl bg-[#0d1424] border border-amber-400/60 text-amber-300 focus:outline-none">
+    </div>
+    <button type="button" id="btnSubmitLicenseUnlock" onclick="submitLicenseUnlock()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-base font-black shadow-lg active:scale-[0.98] cursor-pointer">
+      ✅ 立即驗證並開通
+    </button>
+  </div>
+</div>
+
+<!-- 浮動提示訊息 -->
+<div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] bg-slate-900/95 border border-amber-400/50 text-amber-300 text-xs font-bold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap"></div>
 
 <script>
   const APP_KEY = 'taximeter_dark_cockpit_v1';
-  const APP_VERSION = '1.0.24';
+  const APP_VERSION = '1.0.25';
   const UPDATE_MANIFEST_URL = 'https://gist.githubusercontent.com/kuokueifang-ship-it/6b92ed0073d93aa7cb1c58907482b7b8/raw/version.json';
   const SHARED_POIS_URL = 'https://gist.githubusercontent.com/kuokueifang-ship-it/6b92ed0073d93aa7cb1c58907482b7b8/raw/shared_pois.json';
   const SHARED_POIS_CACHE_KEY = 'taximeter_shared_pois_cache_v1';
@@ -904,6 +917,8 @@
     fleet: '計程助手車隊',
     plate: 'TDX-8888',
     driver: '',
+    googleGeocodingKey: '',
+    googleFareEnabled: false,
     tipCollapsed: false
   };
 
@@ -2011,6 +2026,52 @@
 
   async function reverseGeocodeLabel(lat, lon) {
     let baseRoadLabel = '';
+
+    // 優先使用司機設定的 Google KEY 反查 GPS 地址，避免免費圖資沒有回傳中文門牌。
+    const googleKey = String(appState.settings?.googleGeocodingKey || '').trim();
+    if (googleKey) {
+      try {
+        if (!window.google?.maps?.Geocoder) {
+          if (!window._taxiGoogleMapsPromise) {
+            window._taxiGoogleMapsPromise = new Promise((resolve, reject) => {
+              const script = document.createElement('script');
+              script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(googleKey)}&language=zh-TW&region=TW`;
+              script.async = true;
+              script.onload = () => resolve(true);
+              script.onerror = () => reject(new Error('Google Maps JavaScript API 載入失敗'));
+              document.head.appendChild(script);
+            });
+          }
+          await window._taxiGoogleMapsPromise;
+        }
+        if (window.google?.maps?.Geocoder) {
+          const geocoder = new google.maps.Geocoder();
+          const response = await geocoder.geocode({ location: { lat, lng: lon }, region: 'TW' });
+          const results = response?.results || [];
+          const best = results.find(r => (r.address_components || []).some(c => (c.types || []).includes('street_number')))
+            || results.find(r => (r.address_components || []).some(c => (c.types || []).includes('route')))
+            || results[0];
+          if (best) {
+            const comps = best.address_components || [];
+            const pick = type => comps.find(c => (c.types || []).includes(type))?.long_name || '';
+            const city = pick('administrative_area_level_1') || pick('administrative_area_level_2');
+            const district = pick('administrative_area_level_2') !== city
+              ? pick('administrative_area_level_2')
+              : (pick('sublocality_level_1') || pick('locality'));
+            const road = pick('route') || pick('premise') || '';
+            const house = pick('street_number') || '';
+            const composed = sanitizeTaiwanAddress([city, district, road, house ? `${house.replace(/號+$/g, '')}號` : ''].filter(Boolean).join(''));
+            if (composed && !/[A-Za-z]{3,}/.test(composed)) return composed;
+            if (best.formatted_address && !/[A-Za-z]{3,}/.test(best.formatted_address)) {
+              return sanitizeTaiwanAddress(best.formatted_address.replace(/台灣|臺灣|Taiwan/g, ''));
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Google reverse geocoding failed:', e);
+      }
+    }
+
     try {
       const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=19&addressdetails=1&accept-language=zh-TW`);
       if (res.ok) {
@@ -2909,6 +2970,12 @@
     onReceiptSettingChange();
   }
 
+  function syncGoogleFareButtonVisibility() {
+    const btn = document.getElementById('btnCalcRoute');
+    const enabled = appState.settings?.googleFareEnabled === true;
+    if (btn) btn.classList.toggle('hidden', !enabled);
+  }
+
   function openSettingsModal() {
     const s = appState.settings;
     document.getElementById('setUberBase').value = s.uberBase ?? 48;
@@ -2927,6 +2994,8 @@
     document.getElementById('setFleet').value = s.fleet;
     document.getElementById('setPlate').value = s.plate;
     document.getElementById('setDriver').value = s.driver;
+    document.getElementById('setGoogleGeocodingKey').value = s.googleGeocodingKey || '';
+    document.getElementById('setGoogleFareEnabled').checked = s.googleFareEnabled === true;
     syncSettingsSegmentedUI();
     syncReceiptFieldsVisibility();
     document.getElementById('settingsModal').classList.remove('hidden');
@@ -2945,6 +3014,7 @@
 
   function saveSettings() {
     const s = appState.settings;
+    const wasGoogleFareEnabled = s.googleFareEnabled === true;
     s.uberBase = Math.max(0, Number(document.getElementById('setUberBase').value) || 0);
     s.uberMin = Math.max(0, Number(document.getElementById('setUberMin').value) || 0);
     s.uberPerKm = Math.max(0, Number(document.getElementById('setUberPerKm').value) || 0);
@@ -2961,7 +3031,19 @@
     s.fleet = document.getElementById('setFleet').value.trim() || '計程助手車隊';
     s.plate = document.getElementById('setPlate').value.trim() || 'TDX-8888';
     s.driver = document.getElementById('setDriver').value.trim() || '';
+    s.googleGeocodingKey = document.getElementById('setGoogleGeocodingKey').value.trim();
+    s.googleFareEnabled = document.getElementById('setGoogleFareEnabled').checked;
+    if (wasGoogleFareEnabled && !s.googleFareEnabled) {
+      // 關閉預估試算時，清除預估行程目標；GPS 實際里程進度仍照常顯示每公里進度。
+      appState.meter.targetTripMeters = 0;
+      const estimateBox = document.getElementById('estimateResultBox');
+      if (estimateBox) {
+        estimateBox.classList.add('hidden');
+        estimateBox.innerHTML = '';
+      }
+    }
     saveAppState();
+    syncGoogleFareButtonVisibility();
     refreshUI();
   }
 
@@ -3046,11 +3128,19 @@
         ? 'py-2.5 px-2 rounded-2xl bg-emerald-600 border border-emerald-400 text-white text-xs sm:text-sm font-black shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95'
         : 'py-2.5 px-2 rounded-2xl bg-[#1e293b] border border-slate-700 text-slate-300 text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 transition active:scale-95';
     }
-    toast(routePreference === 'local'
-      ? '🛣️ 已切換「走平面」；正在降低高速道路偏好並重新試算'
-      : '🚄 已切換「高速優先」；正在提高高速道路偏好並重新試算');
-    const endText = document.getElementById('inputEndAddr')?.value.trim() || '';
-    if (endText) estimateFare();
+    const fareEnabled = appState.settings?.googleFareEnabled === true;
+    const hasGoogleKey = !!String(appState.settings?.googleGeocodingKey || '').trim();
+    if (fareEnabled && hasGoogleKey) {
+      toast(routePreference === 'local'
+        ? '🛣️ 已切換「走平面」；正在依此偏好重新試算車資'
+        : '🚄 已切換「高速優先」；正在依此偏好重新試算車資');
+      const endText = document.getElementById('inputEndAddr')?.value.trim() || '';
+      if (endText) estimateFare();
+    } else {
+      toast(routePreference === 'local'
+        ? '🛣️ 已選擇「走平面」；此設定只套用於 Google 地圖導航'
+        : '🚄 已選擇「高速優先」；此設定只套用於 Google 地圖導航');
+    }
   }
 
   function applyAddressTipCollapseUI() {
@@ -3107,25 +3197,51 @@
   async function fillCurrentLocation() {
     const startInp = document.getElementById('inputStartAddr');
     hideAllPoiSuggestBoxes();
-    if (lastSmoothPoint) {
-      if (detectedRoadName && /\d+號/.test(detectedRoadName)) {
-        boundStartGpsCoords = { lat: lastSmoothPoint.lat, lon: lastSmoothPoint.lon };
-        startInp.value = detectedRoadName;
+
+    const applyGpsStart = async (lat, lon) => {
+      boundStartGpsCoords = { lat, lon };
+      boundStartResolvedAddr = '';
+      const coordText = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+
+      // 優先沿用首頁「目前：」已經顯示的定位地址；它就是 GPS 追蹤流程已辨識出的道路／門牌。
+      const currentPosText = document.getElementById('meterCurrPosText')?.textContent?.trim() || '';
+      const knownCurrentAddress = sanitizeTaiwanAddress(detectedRoadName || currentPosText);
+      const isUsefulAddress = knownCurrentAddress
+        && !/^(等待定位中|尚未定位|地址反查中|定位中)/.test(knownCurrentAddress)
+        && !/^-?\d+\.\d+\s*,\s*-?\d+\.\d+$/.test(knownCurrentAddress);
+
+      if (isUsefulAddress) {
+        boundStartResolvedAddr = knownCurrentAddress;
+        startInp.value = knownCurrentAddress;
         syncRouteDraftToStorage({ lastSearchWhich: '', lastSearchQuery: '' });
         refreshUI();
-        toast('已帶入目前完整門牌地址');
+        toast(`✅ 已帶入目前地址：${knownCurrentAddress}`);
         return;
       }
-      const coordText = `${lastSmoothPoint.lat.toFixed(5)}, ${lastSmoothPoint.lon.toFixed(5)}`;
-      boundStartGpsCoords = { lat: lastSmoothPoint.lat, lon: lastSmoothPoint.lon };
-      boundStartResolvedAddr = '';
+
       startInp.value = coordText;
       syncRouteDraftToStorage({ lastSearchWhich: '', lastSearchQuery: '' });
       refreshUI();
-      toast('已帶入目前座標（門牌未建檔時以座標最準）');
-      resolveCoordToReceiptAddress(lastSmoothPoint.lat, lastSmoothPoint.lon).then(addr => {
-        if (addr) applyResolvedStartAddrToActiveTrip(addr);
-      });
+      toast('📍 GPS 已定位，正在查詢中文地址...');
+
+      const addr = await resolveCoordToReceiptAddress(lat, lon);
+      if (addr) {
+        boundStartResolvedAddr = addr;
+        startInp.value = addr;
+        syncRouteDraftToStorage({ lastSearchWhich: '', lastSearchQuery: '' });
+        refreshUI();
+        toast(`✅ 上車起點：${addr}`);
+      } else {
+        // 反查不到門牌時保留精確 GPS 座標，不以猜測地址取代。
+        startInp.value = coordText;
+        syncRouteDraftToStorage({ lastSearchWhich: '', lastSearchQuery: '' });
+        refreshUI();
+        toast('已定位；目前查不到中文門牌，暫時顯示 GPS 座標');
+      }
+    };
+
+    if (lastSmoothPoint) {
+      await applyGpsStart(lastSmoothPoint.lat, lastSmoothPoint.lon);
       return;
     }
 
@@ -3140,12 +3256,7 @@
         const lat = pos.coords.latitude;
         const lon = pos.coords.longitude;
         lastSmoothPoint = { lat, lon, ts: pos.timestamp || Date.now() };
-        boundStartGpsCoords = { lat, lon };
-        const coordText = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
-        startInp.value = coordText;
-        syncRouteDraftToStorage({ lastSearchWhich: '', lastSearchQuery: '' });
-        refreshUI();
-        toast(`已帶入目前座標：${coordText}`);
+        await applyGpsStart(lat, lon);
       },
       err => {
         if (err && err.code === 1) gpsPermissionDenied = true;
@@ -3181,41 +3292,66 @@
     refreshUI();
   }
 
-  function fillCurrentCoordinates() {
+  async function fillCurrentCoordinates() {
     const startInp = document.getElementById('inputStartAddr');
     hideAllPoiSuggestBoxes();
-    boundStartResolvedAddr = '';
-    if (lastSmoothPoint) {
-      const coordText = `${lastSmoothPoint.lat.toFixed(5)}, ${lastSmoothPoint.lon.toFixed(5)}`;
-      boundStartGpsCoords = { lat: lastSmoothPoint.lat, lon: lastSmoothPoint.lon };
+
+    const applyLocation = async (lat, lon) => {
+      boundStartGpsCoords = { lat, lon };
+      const coordText = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+
+      // 這才是畫面上「目前：」正在顯示的定位地址；優先直接沿用。
+      const currentPosText = document.getElementById('meterCurrPosText')?.textContent?.trim() || '';
+      const knownAddress = sanitizeTaiwanAddress(detectedRoadName || currentPosText);
+      const isAddress = knownAddress
+        && !/^(等待定位中|尚未定位|地址反查中|定位中)/.test(knownAddress)
+        && !/^-?\d+\.\d+\s*,\s*-?\d+\.\d+$/.test(knownAddress);
+
+      if (isAddress) {
+        boundStartResolvedAddr = knownAddress;
+        if (startInp) startInp.value = knownAddress;
+        syncRouteDraftToStorage({ lastSearchWhich: '', lastSearchQuery: '' });
+        refreshUI();
+        toast(`✅ 已帶入目前地址：${knownAddress}`);
+        return;
+      }
+
+      // 尚未有現成地址時，先顯示座標並執行反向地理編碼；成功後一定更新起點輸入欄。
+      boundStartResolvedAddr = '';
       if (startInp) startInp.value = coordText;
       syncRouteDraftToStorage({ lastSearchWhich: '', lastSearchQuery: '' });
       refreshUI();
-      toast(`📌 已帶入座標：${coordText}`);
-      resolveCoordToReceiptAddress(lastSmoothPoint.lat, lastSmoothPoint.lon).then(addr => {
-        if (addr) applyResolvedStartAddrToActiveTrip(addr);
-      });
+      toast('📍 GPS 已取得，正在查詢中文地址...');
+
+      const addr = await resolveCoordToReceiptAddress(lat, lon);
+      if (addr) {
+        boundStartResolvedAddr = addr;
+        if (startInp) startInp.value = addr;
+        syncRouteDraftToStorage({ lastSearchWhich: '', lastSearchQuery: '' });
+        refreshUI();
+        toast(`✅ 已帶入中文地址：${addr}`);
+      } else {
+        toast(`目前查不到中文地址，已保留 GPS 座標：${coordText}`);
+      }
+    };
+
+    if (lastSmoothPoint) {
+      await applyLocation(lastSmoothPoint.lat, lastSmoothPoint.lon);
       return;
     }
+
     if (!('geolocation' in navigator)) {
       toast('裝置不支援定位');
       return;
     }
-    toast('正在擷取目前 GPS 座標...');
+
+    toast('正在取得目前 GPS 位置...');
     navigator.geolocation.getCurrentPosition(
-      pos => {
+      async pos => {
         const lat = pos.coords.latitude;
         const lon = pos.coords.longitude;
         lastSmoothPoint = { lat, lon, ts: pos.timestamp || Date.now() };
-        boundStartGpsCoords = { lat, lon };
-        const coordText = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
-        if (startInp) startInp.value = coordText;
-        syncRouteDraftToStorage({ lastSearchWhich: '', lastSearchQuery: '' });
-        refreshUI();
-        toast(`📌 已帶入座標：${coordText}`);
-        resolveCoordToReceiptAddress(lat, lon).then(addr => {
-          if (addr) applyResolvedStartAddrToActiveTrip(addr);
-        });
+        await applyLocation(lat, lon);
       },
       err => {
         if (err && err.code === 1) gpsPermissionDenied = true;
@@ -3262,11 +3398,62 @@
     return true;
   }
 
-  async function geocodeAddress(query) {
+  async function geocodeAddress(query, options = {}) {
+    const requireGoogle = options.requireGoogle === true;
     const raw = String(query || '').trim();
     if (!raw) return null;
 
     const norm = sanitizeTaiwanAddress(raw);
+
+    // 若司機有自己的 Google Key，使用 Google Maps JavaScript Geocoder（瀏覽器端），避免直接呼叫 Web Service 的跨網域限制。
+    const googleKey = String(appState.settings?.googleGeocodingKey || '').trim();
+    if (googleKey) {
+      try {
+        if (!window.google?.maps?.Geocoder) {
+          if (!window._taxiGoogleMapsPromise) {
+            window._taxiGoogleMapsPromise = new Promise((resolve, reject) => {
+              const script = document.createElement('script');
+              script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(googleKey)}&language=zh-TW&region=TW`;
+              script.async = true;
+              script.onload = () => resolve(true);
+              script.onerror = () => reject(new Error('Google Maps JavaScript API 載入失敗'));
+              document.head.appendChild(script);
+            });
+          }
+          await window._taxiGoogleMapsPromise;
+        }
+        if (window.google?.maps?.Geocoder) {
+          const geocoder = new google.maps.Geocoder();
+          const response = await geocoder.geocode({ address: raw, region: 'TW' });
+          const results = response?.results || [];
+          const wantedNumMatch = norm.match(/(\d+)(?:之\d+)?號/);
+          const wantedNum = wantedNumMatch ? wantedNumMatch[1] : '';
+          const exact = results.find(item => {
+            const comps = item.address_components || [];
+            const streetNum = comps.find(c => (c.types || []).includes('street_number'))?.long_name || '';
+            const route = comps.find(c => (c.types || []).includes('route'));
+            const loc = item.geometry?.location;
+            if (!loc) return false;
+            const lat = Number(typeof loc.lat === 'function' ? loc.lat() : loc.lat);
+            const lon = Number(typeof loc.lng === 'function' ? loc.lng() : loc.lng);
+            if (!Number.isFinite(lat) || !Number.isFinite(lon) || !isValidCoordForTaiwanAddr(norm, lat, lon)) return false;
+            if (wantedNum && String(streetNum).replace(/\D/g, '') !== wantedNum) return false;
+            if (wantedNum && !route) return false;
+            return true;
+          });
+          if (exact) {
+            const loc = exact.geometry.location;
+            return { lat: Number(typeof loc.lat === 'function' ? loc.lat() : loc.lat), lon: Number(typeof loc.lng === 'function' ? loc.lng() : loc.lng), label: raw, geocodeSource: 'Google' };
+          }
+        }
+      } catch (e) {
+        console.warn('Google Geocoding failed:', e);
+      }
+      // 車資試算採嚴格模式：Google 沒有回傳可確認的精確結果，就不使用其他近似圖資補位。
+      if (requireGoogle) return null;
+    } else if (requireGoogle) {
+      return null;
+    }
 
     // 1. 優先比對車隊共享雲端地標庫與本機記憶地址（秒抓精準座標，免受免費圖資漏門牌影響）
     const allSavedPois = [
@@ -3511,15 +3698,18 @@
       if (Array.isArray(arr) && arr.length > 0) exactHits.push(...arr);
     });
 
-    if (exactHits.length > 0) {
-      exactHits.sort((a, b) =>
+    const acceptableExactHits = targetHouseNum !== null
+      ? exactHits.filter(hit => hit.isHouse && hit.numDiff === 0)
+      : exactHits;
+    if (acceptableExactHits.length > 0) {
+      acceptableExactHits.sort((a, b) =>
         (b.distMatchOk - a.distMatchOk) ||
         (b.secMatchOk - a.secMatchOk) ||
         (b.isHouse - a.isHouse) ||
         (a.numDiff - b.numDiff) ||
         (a.dist - b.dist)
       );
-      const best = exactHits[0];
+      const best = acceptableExactHits[0];
       return {
         lat: best.lat,
         lon: best.lon,
@@ -3528,235 +3718,7 @@
       };
     }
 
-    // 階段二：若該門牌尚未建檔，再退一步查詢「同行政區＋同路段」（絕不退回區公所中心）
-    const roadFallbackQueries = Array.from(new Set([
-      strippedHouse,
-      altStreetHouse,
-      strippedSection,
-      (districtNameOnly && streetNoSec) ? `${districtNameOnly}${streetNoSec}` : '',
-      streetWithSec,
-      streetNoSec
-    ].filter(q => q && q.length >= 2)));
-
-    const roadHits = [];
-    (await Promise.all(roadFallbackQueries.map(q => queryParallel(q)))).forEach(arr => {
-      if (Array.isArray(arr) && arr.length > 0) roadHits.push(...arr);
-    });
-
-    if (roadHits.length > 0) {
-      roadHits.sort((a, b) =>
-        (b.distMatchOk - a.distMatchOk) ||
-        (b.secMatchOk - a.secMatchOk) ||
-        (a.dist - b.dist)
-      );
-      const best = roadHits[0];
-      return {
-        lat: best.lat,
-        lon: best.lon,
-        label: raw,
-        streetFallback: (/\d+號/.test(norm) && strippedHouse) ? strippedHouse : ''
-      };
-    }
-
-    // 階段二之五：針對三峽／樹林北大特區交界與重要幹道，提供路段級精準保底（避免樹林區學林路誤跳至 7km 外的樹林火車站）
-    const roadLevelAnchors = [
-      { keys: ['學林路', '學成路', '大有路', '大成路', '佳園路三段', '學府路', '大義路', '學勤路'], name: '北大特區路段', lat: 24.9468, lon: 121.3802 },
-      { keys: ['介壽路一段', '介壽路'], name: '三峽介壽路一段', lat: 24.9348, lon: 121.3752 },
-      { keys: ['復興路'], name: '三峽復興路', lat: 24.9372, lon: 121.3688 },
-      { keys: ['三樹路'], name: '三峽三樹路', lat: 24.9415, lon: 121.3748 },
-      { keys: ['中正路一段', '中正路二段'], name: '三峽中正路', lat: 24.9268, lon: 121.3725 },
-      { keys: ['文化路'], name: '三峽文化路', lat: 24.9355, lon: 121.3712 },
-      { keys: ['民生街'], name: '三峽民生街', lat: 24.9349, lon: 121.3703 },
-      { keys: ['學勤路'], name: '三峽北大特區', lat: 24.9438, lon: 121.3732 },
-      { keys: ['學成路', '學林路', '大有路', '大成路', '佳園路三段'], name: '樹林北大特區', lat: 24.9472, lon: 121.3808 }
-    ];
-    const hitRoadAnchor = roadLevelAnchors.find(r => r.keys.some(k => norm.includes(k)));
-    if (hitRoadAnchor) {
-      const districtTag = districtNameOnly ? `${districtNameOnly} ` : '';
-      return {
-        lat: hitRoadAnchor.lat,
-        lon: hitRoadAnchor.lon,
-        label: raw,
-        streetFallback: strippedHouse || `${districtTag}${hitRoadAnchor.name}`
-      };
-    }
-
-    // 階段二之八：嘗試 TGOS 門牌／地標端點做高頻台灣門牌補強
-    const tgosCandidates = [
-      `https://tgos.nat.gov.tw/TGOS_MAP_API/Web/Query/QueryAddress.aspx?addr=${encodeURIComponent(normalizeRoadAliases(norm))}`,
-      `https://api.tgos.nat.gov.tw/TGOS_MAP_API/Web/Query/QueryAddress.aspx?addr=${encodeURIComponent(normalizeRoadAliases(noVillageNorm))}`
-    ];
-    for (const tUrl of tgosCandidates) {
-      const ctrl = new AbortController();
-      const tid = setTimeout(() => ctrl.abort(), 3000);
-      try {
-        const tRes = await fetch(tUrl, { signal: ctrl.signal });
-        clearTimeout(tid);
-        if (tRes.ok) {
-          const tTxt = await tRes.text();
-          let tLat = NaN, tLon = NaN;
-          try {
-            const tJson = JSON.parse(tTxt);
-            const first = Array.isArray(tJson) ? tJson[0] : (Array.isArray(tJson?.AddressList) ? tJson.AddressList[0] : null);
-            tLat = Number(first?.Y ?? first?.y ?? first?.lat);
-            tLon = Number(first?.X ?? first?.x ?? first?.lon);
-          } catch (_) {
-            const mLat = tTxt.match(/["']?(?:Y|y|lat)["']?\s*[:=]\s*["']?(2[1-5]\.\d+)["']?/);
-            const mLon = tTxt.match(/["']?(?:X|x|lon)["']?\s*[:=]\s*["']?(12[0-2]\.\d+)["']?/);
-            if (mLat && mLon) {
-              tLat = Number(mLat[1]);
-              tLon = Number(mLon[1]);
-            }
-          }
-          if (!isNaN(tLat) && !isNaN(tLon) && isValidCoordForTaiwanAddr(norm, tLat, tLon)) {
-            return { lat: tLat, lon: tLon, label: raw };
-          }
-        }
-      } catch (_) {
-        clearTimeout(tid);
-      }
-    }
-
-    const fallbackQueries = Array.from(new Set([cityDistrictOnly].filter(q => q && q.length >= 2)));
-    for (const q of fallbackQueries) {
-      const arr = await fetchJsonTimeout(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(taiToTai(q))}&countrycodes=tw&limit=3&accept-language=zh-TW`, 2800);
-      if (Array.isArray(arr) && arr.length > 0) {
-        const validArr = hasExplicitOtherCity
-          ? arr.filter(it => haversineMeters(searchCenterLat, searchCenterLon, Number(it.lat), Number(it.lon)) <= 45000)
-          : arr;
-        if (validArr.length > 0) {
-          const picked = validArr[0];
-          return { lat: Number(picked.lat), lon: Number(picked.lon), label: raw, areaFallbackLabel: q };
-        }
-      }
-    }
-
-    const areaFallback = [
-      // 新北市各區獨立中心
-      { keys: ['土城'], name: '土城區', lat: 24.9722, lon: 121.4433 },
-      { keys: ['三峽'], name: '三峽區', lat: 24.9333, lon: 121.3694 },
-      { keys: ['鶯歌'], name: '鶯歌區', lat: 24.9554, lon: 121.3547 },
-      { keys: ['樹林'], name: '樹林區', lat: 24.9912, lon: 121.4205 },
-      { keys: ['板橋'], name: '板橋區', lat: 25.0143, lon: 121.4638 },
-      { keys: ['中和'], name: '中和區', lat: 24.9993, lon: 121.4988 },
-      { keys: ['永和'], name: '永和區', lat: 25.0080, lon: 121.5158 },
-      { keys: ['新店'], name: '新店區', lat: 24.9675, lon: 121.5417 },
-      { keys: ['新莊'], name: '新莊區', lat: 25.0359, lon: 121.4504 },
-      { keys: ['三重'], name: '三重區', lat: 25.0615, lon: 121.4881 },
-      { keys: ['蘆洲'], name: '蘆洲區', lat: 25.0849, lon: 121.4737 },
-      { keys: ['五股'], name: '五股區', lat: 25.0827, lon: 121.4381 },
-      { keys: ['泰山'], name: '泰山區', lat: 25.0588, lon: 121.4308 },
-      { keys: ['林口'], name: '林口區', lat: 25.0775, lon: 121.3916 },
-      { keys: ['淡水'], name: '淡水區', lat: 25.1695, lon: 121.4458 },
-      { keys: ['汐止'], name: '汐止區', lat: 25.0621, lon: 121.6416 },
-      { keys: ['瑞芳'], name: '瑞芳區', lat: 25.1089, lon: 121.8062 },
-      { keys: ['深坑'], name: '深坑區', lat: 25.0021, lon: 121.6158 },
-      { keys: ['八里'], name: '八里區', lat: 25.1467, lon: 121.3982 },
-      { keys: ['金山'], name: '金山區', lat: 25.2219, lon: 121.6375 },
-      { keys: ['萬里'], name: '萬里區', lat: 25.1775, lon: 121.6894 },
-      // 桃園市各區獨立中心
-      { keys: ['中壢'], name: '中壢區', lat: 24.9537, lon: 121.2255 },
-      { keys: ['平鎮'], name: '平鎮區', lat: 24.9304, lon: 121.2144 },
-      { keys: ['楊梅'], name: '楊梅區', lat: 24.9076, lon: 121.1458 },
-      { keys: ['龍潭'], name: '龍潭區', lat: 24.8639, lon: 121.2164 },
-      { keys: ['八德'], name: '八德區', lat: 24.9287, lon: 121.2846 },
-      { keys: ['大溪'], name: '大溪區', lat: 24.8806, lon: 121.2869 },
-      { keys: ['龜山'], name: '龜山區', lat: 24.9926, lon: 121.3381 },
-      { keys: ['蘆竹', '南崁'], name: '蘆竹區', lat: 25.0456, lon: 121.2925 },
-      { keys: ['大園', '機場'], name: '大園區', lat: 25.0644, lon: 121.1967 },
-      { keys: ['青埔'], name: '青埔特區', lat: 25.0126, lon: 121.2143 },
-      { keys: ['觀音'], name: '觀音區', lat: 25.0358, lon: 121.0825 },
-      { keys: ['新屋'], name: '新屋區', lat: 24.9722, lon: 121.1058 },
-      { keys: ['桃園'], name: '桃園區', lat: 24.9936, lon: 121.3010 },
-      // 桃竹苗
-      { keys: ['竹北'], name: '竹北市', lat: 24.8387, lon: 121.0177 },
-      { keys: ['竹東'], name: '竹東鎮', lat: 24.7364, lon: 121.0919 },
-      { keys: ['湖口'], name: '湖口鄉', lat: 24.9036, lon: 121.0436 },
-      { keys: ['新豐'], name: '新豐鄉', lat: 24.8994, lon: 120.9856 },
-      { keys: ['新竹'], name: '新竹市', lat: 24.8016, lon: 120.9716 },
-      { keys: ['頭份'], name: '頭份市', lat: 24.6878, lon: 120.9114 },
-      { keys: ['竹南'], name: '竹南鎮', lat: 24.6856, lon: 120.8781 },
-      { keys: ['苑裡'], name: '苑裡鎮', lat: 24.4414, lon: 120.6542 },
-      { keys: ['通霄'], name: '通霄鎮', lat: 24.4894, lon: 120.6769 },
-      { keys: ['苗栗'], name: '苗栗市', lat: 24.5602, lon: 120.8214 },
-      // 中彰投雲嘉
-      { keys: ['豐原'], name: '豐原區', lat: 24.2542, lon: 120.7228 },
-      { keys: ['大甲'], name: '大甲區', lat: 24.3486, lon: 120.6225 },
-      { keys: ['清水'], name: '清水區', lat: 24.2686, lon: 120.5592 },
-      { keys: ['沙鹿'], name: '沙鹿區', lat: 24.2333, lon: 120.5658 },
-      { keys: ['梧棲'], name: '梧棲區', lat: 24.2547, lon: 120.5317 },
-      { keys: ['大里'], name: '大里區', lat: 24.0994, lon: 120.6775 },
-      { keys: ['太平'], name: '太平區', lat: 24.1264, lon: 120.7186 },
-      { keys: ['霧峰'], name: '霧峰區', lat: 24.0617, lon: 120.7003 },
-      { keys: ['烏日'], name: '烏日區', lat: 24.1061, lon: 120.6236 },
-      { keys: ['潭子'], name: '潭子區', lat: 24.2094, lon: 120.7053 },
-      { keys: ['大雅'], name: '大雅區', lat: 24.2292, lon: 120.6478 },
-      { keys: ['后里'], name: '后里區', lat: 24.3047, lon: 120.7108 },
-      { keys: ['東勢'], name: '東勢區', lat: 24.2586, lon: 120.8278 },
-      { keys: ['台中', '臺中'], name: '台中市區', lat: 24.1477, lon: 120.6736 },
-      { keys: ['員林'], name: '員林市', lat: 23.9594, lon: 120.5700 },
-      { keys: ['鹿港'], name: '鹿港鎮', lat: 24.0569, lon: 120.4353 },
-      { keys: ['和美'], name: '和美鎮', lat: 24.1114, lon: 120.4978 },
-      { keys: ['田中'], name: '田中鎮', lat: 23.8614, lon: 120.5856 },
-      { keys: ['彰化'], name: '彰化市', lat: 24.0816, lon: 120.5385 },
-      { keys: ['草屯'], name: '草屯鎮', lat: 23.9781, lon: 120.6842 },
-      { keys: ['埔里'], name: '埔里鎮', lat: 23.9664, lon: 120.9694 },
-      { keys: ['竹山'], name: '竹山鎮', lat: 23.7564, lon: 120.6844 },
-      { keys: ['南投'], name: '南投市', lat: 23.9097, lon: 120.6869 },
-      { keys: ['麥寮'], name: '麥寮鄉', lat: 23.7512, lon: 120.2534 },
-      { keys: ['虎尾'], name: '虎尾鎮', lat: 23.7081, lon: 120.4375 },
-      { keys: ['斗六'], name: '斗六市', lat: 23.7092, lon: 120.5433 },
-      { keys: ['斗南'], name: '斗南鎮', lat: 23.6794, lon: 120.4792 },
-      { keys: ['北港'], name: '北港鎮', lat: 23.5678, lon: 120.3025 },
-      { keys: ['西螺'], name: '西螺鎮', lat: 23.7978, lon: 120.4639 },
-      { keys: ['雲林'], name: '雲林縣', lat: 23.7092, lon: 120.5313 },
-      { keys: ['太保'], name: '太保市', lat: 23.4593, lon: 120.3328 },
-      { keys: ['民雄'], name: '民雄鄉', lat: 23.5514, lon: 120.4286 },
-      { keys: ['朴子'], name: '朴子市', lat: 23.4647, lon: 120.2469 },
-      { keys: ['嘉義'], name: '嘉義市', lat: 23.4801, lon: 120.4491 },
-      // 南高屏
-      { keys: ['新營'], name: '新營區', lat: 23.3067, lon: 120.3230 },
-      { keys: ['永康'], name: '永康區', lat: 23.0261, lon: 120.2572 },
-      { keys: ['善化'], name: '善化區', lat: 23.1322, lon: 120.2967 },
-      { keys: ['新市'], name: '新市區', lat: 23.0789, lon: 120.2953 },
-      { keys: ['麻豆'], name: '麻豆區', lat: 23.1819, lon: 120.2481 },
-      { keys: ['佳里'], name: '佳里區', lat: 23.1650, lon: 120.1772 },
-      { keys: ['安南'], name: '安南區', lat: 23.0472, lon: 120.1847 },
-      { keys: ['安平'], name: '安平區', lat: 22.9994, lon: 120.1647 },
-      { keys: ['歸仁'], name: '歸仁區', lat: 22.9672, lon: 120.2939 },
-      { keys: ['仁德'], name: '仁德區', lat: 22.9722, lon: 120.2517 },
-      { keys: ['台南', '臺南'], name: '台南市區', lat: 22.9997, lon: 120.2270 },
-      { keys: ['左營'], name: '左營區', lat: 22.6873, lon: 120.3077 },
-      { keys: ['鳳山'], name: '鳳山區', lat: 22.6269, lon: 120.3569 },
-      { keys: ['小港'], name: '小港區', lat: 22.5647, lon: 120.3536 },
-      { keys: ['楠梓'], name: '楠梓區', lat: 22.7283, lon: 120.3244 },
-      { keys: ['岡山'], name: '岡山區', lat: 22.7961, lon: 120.2956 },
-      { keys: ['路竹'], name: '路竹區', lat: 22.8564, lon: 120.2619 },
-      { keys: ['旗山'], name: '旗山區', lat: 22.8886, lon: 120.4814 },
-      { keys: ['大寮'], name: '大寮區', lat: 22.6056, lon: 120.3953 },
-      { keys: ['林園'], name: '林園區', lat: 22.5014, lon: 120.3956 },
-      { keys: ['高雄'], name: '高雄市區', lat: 22.6273, lon: 120.3014 },
-      { keys: ['潮州'], name: '潮州鎮', lat: 22.5503, lon: 120.5425 },
-      { keys: ['東港'], name: '東港鎮', lat: 22.4653, lon: 120.4486 },
-      { keys: ['恆春', '墾丁'], name: '恆春鎮', lat: 22.0042, lon: 120.7439 },
-      { keys: ['屏東'], name: '屏東市', lat: 22.6693, lon: 120.4862 },
-      // 北基宜花東
-      { keys: ['基隆'], name: '基隆市', lat: 25.1317, lon: 121.7393 },
-      { keys: ['台北', '臺北'], name: '台北市區', lat: 25.0330, lon: 121.5654 },
-      { keys: ['新北'], name: '新北市', lat: 25.0143, lon: 121.4638 },
-      { keys: ['羅東'], name: '羅東鎮', lat: 24.6778, lon: 121.7746 },
-      { keys: ['礁溪'], name: '礁溪鄉', lat: 24.8233, lon: 121.7728 },
-      { keys: ['蘇澳'], name: '蘇澳鎮', lat: 24.5956, lon: 121.8428 },
-      { keys: ['宜蘭'], name: '宜蘭市', lat: 24.7545, lon: 121.7582 },
-      { keys: ['吉安'], name: '吉安鄉', lat: 23.9722, lon: 121.5636 },
-      { keys: ['玉里'], name: '玉里鎮', lat: 23.3364, lon: 121.3164 },
-      { keys: ['花蓮'], name: '花蓮市', lat: 23.9929, lon: 121.6011 },
-      { keys: ['台東', '臺東'], name: '台東市', lat: 22.7932, lon: 121.1232 }
-    ];
-    const matchedArea = areaFallback.find(c => c.keys.some(k => norm.includes(k)));
-    if (matchedArea) {
-      return { lat: matchedArea.lat, lon: matchedArea.lon, label: raw, areaFallbackLabel: matchedArea.name };
-    }
+    // 不再退回路段中心、行政區中心或其他近似座標；查不到可核對的門牌就回傳 null。
 
     return null;
   }
@@ -3767,6 +3729,16 @@
       if (ov) ov.classList.add('show');
       return;
     }
+    const resBox = document.getElementById('estimateResultBox');
+    const googleKey = String(appState.settings?.googleGeocodingKey || '').trim();
+    if (appState.settings?.googleFareEnabled !== true) {
+      if (resBox) { resBox.classList.remove('hidden'); resBox.innerHTML = '<div class="text-amber-300 font-bold">⚠️ 車資試算目前已關閉。請到「設定」開啟「Google KEY 車資試算」，並填入自己的 Google API Key。</div>'; }
+      return;
+    }
+    if (!googleKey) {
+      if (resBox) { resBox.classList.remove('hidden'); resBox.innerHTML = '<div class="text-rose-400 font-bold">⚠️ 尚未填入 Google API Key，為避免不準確的車資估算，本次已停止試算。請先到「設定」填入 Key。</div>'; }
+      return;
+    }
     const startText = document.getElementById('inputStartAddr')?.value.trim() || '';
     const endText = document.getElementById('inputEndAddr')?.value.trim() || '';
     if (!endText) {
@@ -3774,7 +3746,6 @@
       return;
     }
     hideAllPoiSuggestBoxes();
-    const resBox = document.getElementById('estimateResultBox');
     if (resBox) {
       resBox.classList.remove('hidden');
       resBox.innerHTML = '<div class="text-center text-sky-400 font-bold py-2">🔍 正在規劃路線與試算車資...</div>';
@@ -3785,7 +3756,7 @@
       if (boundStartGpsCoords && typeof boundStartGpsCoords.lat === 'number') {
         startCoords = { lat: boundStartGpsCoords.lat, lon: boundStartGpsCoords.lon, label: startText || detectedRoadName || '目前位置' };
       } else if (startText) {
-        startCoords = await geocodeAddress(startText);
+        startCoords = await geocodeAddress(startText, { requireGoogle: true });
       } else {
         if ('geolocation' in navigator) {
           try {
@@ -3801,7 +3772,7 @@
       }
 
       if (!startCoords) {
-        if (resBox) resBox.innerHTML = '<div class="text-rose-400 font-bold">⚠️ 無法取得上車起點座標，請先點「📍 目前位置」或輸入起點地址。</div>';
+        if (resBox) resBox.innerHTML = '<div class="text-rose-400 font-bold">⚠️ 無法取得可確認的上車起點座標。請使用 GPS，或確認地址可由 Google 精準定位。</div>';
         return;
       }
 
@@ -3809,11 +3780,11 @@
       if (boundEndGpsCoords && typeof boundEndGpsCoords.lat === 'number') {
         endCoords = { lat: boundEndGpsCoords.lat, lon: boundEndGpsCoords.lon, label: endText };
       } else {
-        endCoords = await geocodeAddress(endText);
+        endCoords = await geocodeAddress(endText, { requireGoogle: true });
       }
 
       if (!endCoords) {
-        if (resBox) resBox.innerHTML = '<div class="text-rose-400 font-bold">⚠️ 免費圖資查無此終點地址，建議直接按下方「🚕 導航並跳錶」由 Google 地圖精準導航。</div>';
+        if (resBox) resBox.innerHTML = '<div class="text-rose-400 font-bold">⚠️ Google 無法確認終點的精確座標（可能是地址／門牌不符或 API 設定問題），為避免車資估算錯誤，已停止試算。請修正地址後重試。</div>';
         return;
       }
 
@@ -3951,14 +3922,8 @@
       }
 
       if (!distKm || distKm <= 0) {
-        if (routePreference === 'local') {
-          if (resBox) resBox.innerHTML = '<div class="text-amber-300 font-bold">⚠️ 目前無法取得這段路線的平面道路結果。為避免把高速路線誤當平面路線，本次不顯示錯誤里程；請稍後重試，或直接使用 Google 地圖的「避開高速公路」導航。</div>';
-          return;
-        }
-        const straightKm = haversineMeters(startCoords.lat, startCoords.lon, endCoords.lat, endCoords.lon) / 1000;
-        distKm = Math.max(0.5, straightKm * 1.26);
-        durMin = Math.max(2, Math.round(distKm * 2.0));
-        usedStraightEstimate = true;
+        if (resBox) resBox.innerHTML = '<div class="text-rose-400 font-bold">⚠️ 目前無法取得可用的實際道路路線，為避免使用直線距離或比例粗估造成車資不準，本次已停止試算。請稍後重試，或先用 Google 地圖確認路線。</div>';
+        return;
       }
 
       appState.meter.targetTripMeters = Math.round(distKm * 1000);
@@ -4002,10 +3967,6 @@
           : (routeUsesExpressway ? '經快速道路／高架' : '全程平面市區道路'));
 
       const fallbackTips = [];
-      if (startCoords.streetFallback) fallbackTips.push(`起點門牌無建檔，已自動改以「${startCoords.streetFallback}」估算`);
-      if (endCoords.streetFallback) fallbackTips.push(`終點門牌無建檔，已自動改以「${endCoords.streetFallback}」估算`);
-      if (startCoords.areaFallbackLabel) fallbackTips.push(`起點免費圖資無此門牌，暫以「${startCoords.areaFallbackLabel}」中心估算`);
-      if (endCoords.areaFallbackLabel) fallbackTips.push(`查無圖資無此門牌，暫以「${endCoords.areaFallbackLabel}」中心估算（建議點「車隊共享地標」或補門牌）`);
       if (usedStraightEstimate) fallbackTips.push('導航伺服器忙碌，已改以直線係數粗估');
       const fallbackBannerHtml = fallbackTips.length > 0
         ? `<div class="est-fallback-tip rounded-lg bg-amber-500/15 border border-amber-400/40 px-2.5 py-1 text-[11px] font-bold text-amber-300">ℹ️ ${esc(fallbackTips.join('；'))}</div>`
@@ -4138,7 +4099,7 @@
     return 0;
   }
 
-  const GITHUB_APK_DIRECT_URL = 'https://github.com/kuokueifang-ship-it/taximeter-apk/releases/download/v1.0.24/taximeter.apk';
+  const GITHUB_APK_DIRECT_URL = 'https://github.com/kuokueifang-ship-it/taximeter-apk/releases/download/v1.0.25/taximeter.apk';
 
   function isDirectApkUrl(url) {
     return typeof url === 'string' && /\.apk(\?|#|$)/i.test(url.trim());
@@ -4179,7 +4140,9 @@
       if (remoteVer && compareSemver(remoteVer, APP_VERSION) > 0) {
         const apkUrl = isDirectApkUrl(data.apkUrl)
           ? data.apkUrl.trim()
-          : (isDirectApkUrl(data.downloadUrl) ? data.downloadUrl.trim() : GITHUB_APK_DIRECT_URL);
+          : (isDirectApkUrl(data.downloadUrl)
+              ? data.downloadUrl.trim()
+              : (isDirectApkUrl(data.url) ? data.url.trim() : GITHUB_APK_DIRECT_URL));
         if (subEl) subEl.textContent = `發現新版本 v${remoteVer}，已觸發 APK 下載`;
         triggerDirectApkDownload(apkUrl, remoteVer);
       } else {
@@ -4294,6 +4257,7 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     loadAppState();
+    syncGoogleFareButtonVisibility();
     restoreRouteDraftFromStorage();
     renderLandmarkChips();
     applyAddressTipCollapseUI();
