@@ -241,7 +241,7 @@
             <span>🤖</span><span id="btnAutoRoadLabel">自動感應：開</span>
           </button>
           <span id="autoRoadStatusText" class="text-[11px] font-bold text-slate-400 truncate text-right">
-              國道 1/3/5 號
+              國道 1、3、5、3甲
             </span>
         </div>
 
@@ -270,7 +270,7 @@
           <span class="mono text-sm font-black text-amber-400 whitespace-nowrap">NT$ <span id="tollDisplayVal">0</span></span>
         </div>
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] text-slate-400 whitespace-nowrap">國道 1/3/5 號 ($1.2/km)</span>
+          <span class="text-[11px] text-slate-400 whitespace-nowrap">國道 1/3/5/3甲 ($1.2/km)</span>
           <span id="hwyDistLabel" class="mono text-xs font-black text-sky-300 bg-sky-900/80 border border-sky-400/50 px-2 py-0.5 rounded-lg whitespace-nowrap">0.00 km</span>
         </div>
       </div>
@@ -705,7 +705,7 @@
           <label class="block text-[11px] font-bold text-slate-300 mb-1">Google Geocoding API Key</label>
           <input type="password" id="setGoogleGeocodingKey" autocomplete="off" placeholder="貼上自己的 Google API Key" onchange="saveSettings()" class="w-full px-3 py-2 rounded-xl bg-[#151e32] border border-slate-700 font-bold text-slate-100 focus:outline-none focus:border-sky-400">
         </div>
-        <p class="text-[10px] text-slate-400 leading-relaxed">只有開啟此開關且填入有效 Key，才能試算車資。地址必須由 Google 確認成功；Google 無法定位、門牌不符或 API 發生錯誤時，會停止試算，不改用免費圖資或模糊座標。GPS 目前位置及已選取的座標仍可作為起點／終點。請在 Google Cloud 設定 API 限制與用量通知。</p>
+        <p class="text-[10px] text-slate-400 leading-relaxed">使用Google Cloud填入有效 Key,才能準確試算車資。目前每月都有免費點數可使用(正常來說用不完)。</p>
       </div>
 
       <div class="bg-[#0d1424] rounded-2xl border border-slate-700/70 p-3 space-y-2.5">
@@ -769,7 +769,7 @@
 
       <div class="bg-[#0d1424] rounded-2xl border border-slate-700/70 p-3 flex items-center justify-between gap-2">
         <div>
-          <div class="text-xs font-black text-slate-200">📱 目前程式版本：<span id="appVersionBadge" class="text-amber-400 mono">v1.0.25</span></div>
+          <div class="text-xs font-black text-slate-200">📱 目前程式版本：<span id="appVersionBadge" class="text-amber-400 mono">v1.0.26</span></div>
           <div id="updateCheckSubtext" class="text-[11px] text-slate-400 mt-0.5">開啟時自動檢查雲端最新版本</div>
         </div>
         <button type="button" onclick="checkAppUpdate(true)" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black whitespace-nowrap shrink-0 shadow active:scale-95">
@@ -784,7 +784,7 @@
 <div id="updateAvailableModal" class="hidden fixed inset-0 z-[75] bg-black/80 flex items-center justify-center p-4">
   <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-sm p-4 shadow-2xl border border-amber-400/60 space-y-3">
     <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
-      <h3 class="font-black text-base text-amber-400">🎉 發現新版本 <span id="newVersionTag" class="mono">v1.0.25</span></h3>
+      <h3 class="font-black text-base text-amber-400">🎉 發現新版本 <span id="newVersionTag" class="mono">v1.0.26</span></h3>
       <button type="button" onclick="closeModal('updateAvailableModal')" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
     </div>
     <div class="bg-[#0d1424] rounded-2xl p-3 border border-slate-700/70 space-y-1.5 text-xs">
@@ -888,7 +888,7 @@
 
 <script>
   const APP_KEY = 'taximeter_dark_cockpit_v1';
-  const APP_VERSION = '1.0.25';
+  const APP_VERSION = '1.0.26';
   const UPDATE_MANIFEST_URL = 'https://gist.githubusercontent.com/kuokueifang-ship-it/6b92ed0073d93aa7cb1c58907482b7b8/raw/version.json';
   const SHARED_POIS_URL = 'https://gist.githubusercontent.com/kuokueifang-ship-it/6b92ed0073d93aa7cb1c58907482b7b8/raw/shared_pois.json';
   const SHARED_POIS_CACHE_KEY = 'taximeter_shared_pois_cache_v1';
@@ -968,7 +968,9 @@
   let currentSpeedKmh = 0;
   let detectedRoadName = '';
   let lastRoadQueryTs = 0;
-  let isOnTollFreeway135 = false;
+  let isOnTollFreeway135 = false; // 僅控制一般／高速道路模式，不代表一定收取 eTag
+  let currentTollRouteEligible = false; // 僅國道 1、3、5、3甲可累計 eTag 里程
+  let tollRouteConfirmStreak = 0;
   let freewayConfirmStreak = 0;
   let nonFreewayStreak = 0;
   let pendingInterruptedMeter = null;
@@ -1959,6 +1961,8 @@
     m.paused = false;
     m.distMeters = 0;
     m.highwayDistMeters = 0;
+    currentTollRouteEligible = false;
+    tollRouteConfirmStreak = 0;
     m.tripSeconds = 0;
     m.waitSeconds = 0;
     m.jumpCount = 0;
@@ -2005,7 +2009,7 @@
     }
     saveAppState();
     refreshUI();
-    toast(targetMode === 'highway' ? '🚄 已切換為「高速公路」（計算 eTag）' : '🛣️ 已切換為「一般道路」');
+    toast(targetMode === 'highway' ? '🚄 已切換為「高速公路模式」；eTag 仍只依國道 1／3／5／3甲辨識累計' : '🛣️ 已切換為「一般道路」');
   }
 
   function formatTaiwanAddressFromNominatim(data) {
@@ -2109,13 +2113,29 @@
     return baseRoadLabel;
   }
 
+  // 只辨識明確可收 eTag 的國道路段；無法明確辨識時一律不計費。
+  // 先判斷國道 3 甲，避免「國道3」的泛用字串誤把 3甲當成國道3。
+  function getTollFreewayRouteId(rawRoadInfo) {
+    const t = String(rawRoadInfo || '').replace(/[\s　]/g, '').toUpperCase();
+    if (!t) return null;
+    if (/(國道|國)3(?:號)?(?:甲(?:線)?|A(?:線)?)|(?:^|[^A-Z0-9])3A(?:[^A-Z0-9]|$)/.test(t)) return '3A';
+    if (/(國道|國)1(?:號)?(?![0-9A-Z甲])/i.test(t) || /中山高速公路/.test(t)) return '1';
+    if (/(國道|國)3(?:號)?(?![0-9A-Z甲])/i.test(t) || /福爾摩沙高速公路/.test(t)) return '3';
+    if (/(國道|國)5(?:號)?(?![0-9A-Z甲])/i.test(t) || /蔣渭水高速公路/.test(t)) return '5';
+    return null;
+  }
+
   async function checkGeoRoad(lat, lon) {
     const now = Date.now();
     if (now - lastRoadQueryTs < 5000) return;
     lastRoadQueryTs = now;
     try {
       const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1&accept-language=zh-TW`);
-      if (!res.ok) return;
+      if (!res.ok) {
+        currentTollRouteEligible = false;
+        tollRouteConfirmStreak = 0;
+        return;
+      }
       const data = await res.json();
       const label = formatTaiwanAddressFromNominatim(data);
       if (label) {
@@ -2125,12 +2145,23 @@
       }
 
       const a = data.address || {};
-      const roadStr = `${a.road || ''} ${a.ref || ''} ${data.name || ''}`;
-      const isHwyKeyword = /(國道[一二三四五六八十1234568]|國[135](?!\d)|中山高速公路|福爾摩沙高速公路|蔣渭水高速公路|五楊高架|汐五高架|Freeway)/i.test(roadStr);
+      // 去除空白，兼容「國道 1 號」、「國道1號」等不同圖資寫法。
+      const roadStr = `${a.road || ''} ${a.ref || ''} ${data.name || ''}`.replace(/\s+/g, '');
+      const tollRouteId = getTollFreewayRouteId(roadStr);
+      if (tollRouteId) {
+        tollRouteConfirmStreak++;
+        if (tollRouteConfirmStreak >= 2) currentTollRouteEligible = true;
+      } else {
+        // 沒有明確命中 1／3／5／3甲就立即停止累計，避免 2／4／6／8 或不明道路被收費。
+        tollRouteConfirmStreak = 0;
+        currentTollRouteEligible = false;
+      }
+      const isHwyKeyword = /(國道[一二三四五六八十1234568]+(號)?|國[一二三五1235](?![0-9])|中山高速公路|福爾摩沙高速公路|蔣渭水高速公路|五楊高架|汐五高架|Freeway)/i.test(roadStr);
       const isLocalElevated = /(市民大道|建國高架|新生高架|環河快速|水源快速|台61|台62|台64|台65|台66|台68|台72|台74|台76|台78|台82|台84|台86|台88)/i.test(roadStr);
-      const isClearLocalStreet = /(路|街|巷|弄|大道|段)/.test(a.road || '');
 
-      if (isHwyKeyword && !isLocalElevated && currentSpeedKmh >= 45) {
+      // 國道名稱連續確認兩次即可進入，不再用前一筆 GPS 的車速作為門檻，
+      // 避免南下或塞車時因車速未達 45 km/h 而漏判。
+      if (isHwyKeyword && !isLocalElevated) {
         freewayConfirmStreak++;
         nonFreewayStreak = 0;
         if (freewayConfirmStreak >= 2) {
@@ -2139,12 +2170,18 @@
       } else {
         freewayConfirmStreak = 0;
         nonFreewayStreak++;
-        if (isClearLocalStreet || nonFreewayStreak >= 2 || currentSpeedKmh < 40) {
+        // 反向採三次連續非國道結果才離開國道模式。
+        // 不因單次定位到平面道路、匝道旁道路或國道塞車低速而立即切換。
+        if (nonFreewayStreak >= 3) {
           isOnTollFreeway135 = false;
         }
       }
       syncAutoRoadStateNow();
-    } catch (e) {}
+    } catch (e) {
+      // 反向圖資失敗時採保守策略：暫停 eTag 累計，避免沿用過期道路判斷。
+      currentTollRouteEligible = false;
+      tollRouteConfirmStreak = 0;
+    }
   }
 
   function buildRouteCandidatesFromQuery(which, rawQuery) {
@@ -2370,7 +2407,7 @@
         const maxStepMeters = currentSpeedKmh > 60 ? 800 : 350;
         if (appState.meter.running && !appState.meter.paused && dMeters >= deadzone && dMeters <= maxStepMeters) {
           appState.meter.distMeters += dMeters;
-          if (appState.meter.roadMode === 'highway') {
+          if (appState.meter.roadMode === 'highway' && currentTollRouteEligible) {
             appState.meter.highwayDistMeters = (appState.meter.highwayDistMeters || 0) + dMeters;
           }
         }
@@ -3445,6 +3482,38 @@
             const loc = exact.geometry.location;
             return { lat: Number(typeof loc.lat === 'function' ? loc.lat() : loc.lat), lon: Number(typeof loc.lng === 'function' ? loc.lng() : loc.lng), label: raw, geocodeSource: 'Google' };
           }
+
+          // 備援：巷弄/附號（316-2、316之2）找不到時，改查同路段主門牌（316）。
+          // 仍要求 Google 回傳相同主門牌及道路資料，避免退回任意附近座標。
+          const fallbackQuery = raw.replace(/[-－之]\s*\d+(?=號)/, '');
+          if (requireGoogle && fallbackQuery !== raw) {
+            const fallbackResponse = await geocoder.geocode({ address: fallbackQuery, region: 'TW' });
+            const fallbackResults = fallbackResponse?.results || [];
+            const fallbackNumMatch = sanitizeTaiwanAddress(fallbackQuery).match(/(\d+)號/);
+            const fallbackNum = fallbackNumMatch ? fallbackNumMatch[1] : '';
+            const fallbackExact = fallbackResults.find(item => {
+              const comps = item.address_components || [];
+              const streetNum = comps.find(c => (c.types || []).includes('street_number'))?.long_name || '';
+              const route = comps.find(c => (c.types || []).includes('route'));
+              const loc = item.geometry?.location;
+              if (!loc || !route) return false;
+              const lat = Number(typeof loc.lat === 'function' ? loc.lat() : loc.lat);
+              const lon = Number(typeof loc.lng === 'function' ? loc.lng() : loc.lng);
+              if (!Number.isFinite(lat) || !Number.isFinite(lon) || !isValidCoordForTaiwanAddr(sanitizeTaiwanAddress(fallbackQuery), lat, lon)) return false;
+              if (fallbackNum && String(streetNum).replace(/\D/g, '') !== fallbackNum) return false;
+              return true;
+            });
+            if (fallbackExact) {
+              const loc = fallbackExact.geometry.location;
+              return {
+                lat: Number(typeof loc.lat === 'function' ? loc.lat() : loc.lat),
+                lon: Number(typeof loc.lng === 'function' ? loc.lng() : loc.lng),
+                label: `${fallbackQuery}（原門牌無圖資，使用主門牌附近位置）`,
+                geocodeSource: 'Google',
+                addressFallback: true
+              };
+            }
+          }
         }
       } catch (e) {
         console.warn('Google Geocoding failed:', e);
@@ -3788,6 +3857,9 @@
         return;
       }
 
+      if (endCoords.addressFallback && resBox) {
+        resBox.innerHTML = '<div class="text-amber-300 font-bold">⚠️ 原終點附號門牌沒有精確圖資，已改用同路段主門牌附近位置進行試算；實際上下車位置可能有些微差距，請確認路線。</div><div class="text-slate-300 mt-1">替代定位：' + String(endCoords.label || '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])) + '</div>';
+      }
       targetEndCoords = { lat: endCoords.lat, lon: endCoords.lon };
       let distKm = 0;
       let durMin = 0;
@@ -3798,6 +3870,7 @@
 
       const analyzeRouteCandidate = (routeObj) => {
         let fwyMeters = 0;
+        let tollFwyMeters = 0;
         let expMeters = 0;
         const legs = Array.isArray(routeObj.legs) ? routeObj.legs : [];
         legs.forEach(leg => {
@@ -3806,6 +3879,7 @@
             const d = Number(st.distance) || 0;
             if (/(國道|國[1234568]|中山高|福爾摩沙高|蔣渭水高|五楊|汐五|Freeway|National Highway)/i.test(roadInfo)) {
               fwyMeters += d;
+              if (getTollFreewayRouteId(roadInfo)) tollFwyMeters += d;
             } else if (/(台61|台62|台64|台65|台66|台68|台72|台74|台76|台78|台82|台84|台86|台88|快速公路|快速道路|高架|市民大道|建國|新生|環河|水源|堤頂|環東)/i.test(roadInfo)) {
               expMeters += d;
             }
@@ -3816,6 +3890,7 @@
           distance: Number(routeObj.distance) || 0,
           duration: Number(routeObj.duration) || 0,
           fwyKm: fwyMeters / 1000,
+          tollFwyKm: tollFwyMeters / 1000,
           expKm: expMeters / 1000,
           hasHighway: (fwyMeters + expMeters) > 600
         };
@@ -3862,6 +3937,7 @@
               durMin = Math.max(1, Math.round(seconds / 60));
               const maneuvers = (trip.legs || []).flatMap(leg => leg.maneuvers || []);
               let namedFreewayKm = 0;
+              let namedTollFreewayKm = 0;
               let namedExpresswayKm = 0;
               maneuvers.forEach(m => {
                 const names = Array.isArray(m.street_names) ? m.street_names.join(' ') : String(m.street_name || '');
@@ -3869,12 +3945,13 @@
                 const km = Number(m.length) || 0;
                 if (/(國道|國[1234568]|中山高|福爾摩沙高|蔣渭水高|五楊|汐五|Freeway|National Highway)/i.test(roadInfo)) {
                   namedFreewayKm += km;
+                  if (getTollFreewayRouteId(roadInfo)) namedTollFreewayKm += km;
                 } else if (/(台61|台62|台64|台65|台66|台68|台72|台74|台76|台78|台82|台84|台86|台88|快速公路|快速道路|高架|市民大道|建國|新生|環河|水源|堤頂|環東)/i.test(roadInfo)) {
                   namedExpresswayKm += km;
                 }
               });
-              estFreewayKm = namedFreewayKm;
-              routeUsesTollFreeway = namedFreewayKm > 0.3;
+              estFreewayKm = namedTollFreewayKm;
+              routeUsesTollFreeway = namedTollFreewayKm > 0.3;
               routeUsesExpressway = namedExpresswayKm > 0.3;
             }
           }
@@ -3908,8 +3985,8 @@
                 const chosen = usable[0];
                 distKm = chosen.distance / 1000;
                 durMin = Math.max(1, Math.round(chosen.duration / 60));
-                estFreewayKm = chosen.fwyKm;
-                routeUsesTollFreeway = chosen.fwyKm > 0.3;
+                estFreewayKm = chosen.tollFwyKm;
+                routeUsesTollFreeway = chosen.tollFwyKm > 0.3;
                 routeUsesExpressway = chosen.expKm > 0.3;
               }
             }
@@ -3981,11 +4058,7 @@
           ${fallbackBannerHtml}
           <div class="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
             <span class="text-slate-300 font-bold">
-  預估里程
-  <strong class="mono text-sky-400 text-sm">
-    ${((Number(distKm) || 0) * 0.9).toFixed(1)}-${(Number(distKm) || 0).toFixed(1)}km
-  </strong>
-</span>
+  <span class="text-slate-300 font-bold">預估里程 <strong class="mono text-sky-400 text-sm">${distKm.toFixed(1)} km</strong></span>
               <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-600 whitespace-nowrap">${esc(routeRoadTag)}</span>
               <span class="px-2 py-0.5 rounded-lg text-[11px] font-black ${isLocalPref ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-sky-500/20 text-sky-400 border border-sky-500/40'} whitespace-nowrap">${isLocalPref ? '🛣️ 走平面' : '🚄 高速優先'}</span>
             </div>
@@ -4099,7 +4172,7 @@
     return 0;
   }
 
-  const GITHUB_APK_DIRECT_URL = 'https://github.com/kuokueifang-ship-it/taximeter-apk/releases/download/v1.0.25/taximeter.apk';
+  const GITHUB_APK_DIRECT_URL = 'https://github.com/kuokueifang-ship-it/taximeter-apk/releases/download/v1.0.26/taximeter.apk';
 
   function isDirectApkUrl(url) {
     return typeof url === 'string' && /\.apk(\?|#|$)/i.test(url.trim());
