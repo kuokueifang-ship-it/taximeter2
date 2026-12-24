@@ -773,7 +773,7 @@
 
       <div class="bg-[#0d1424] rounded-2xl border border-slate-700/70 p-3 flex items-center justify-between gap-2">
         <div>
-          <div class="text-xs font-black text-slate-200">📱 目前程式版本：<span id="appVersionBadge" class="text-amber-400 mono">v1.0.27</span></div>
+          <div class="text-xs font-black text-slate-200">📱 目前程式版本：<span id="appVersionBadge" class="text-amber-400 mono">v1.0.28</span></div>
           <div id="updateCheckSubtext" class="text-[11px] text-slate-400 mt-0.5">開啟時自動檢查雲端最新版本</div>
         </div>
         <button type="button" onclick="checkAppUpdate(true)" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black whitespace-nowrap shrink-0 shadow active:scale-95">
@@ -788,7 +788,7 @@
 <div id="updateAvailableModal" class="hidden fixed inset-0 z-[75] bg-black/80 flex items-center justify-center p-4">
   <div class="bg-[#151e32] text-slate-100 rounded-3xl w-full max-w-sm p-4 shadow-2xl border border-amber-400/60 space-y-3">
     <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
-      <h3 class="font-black text-base text-amber-400">🎉 發現新版本 <span id="newVersionTag" class="mono">v1.0.27</span></h3>
+      <h3 class="font-black text-base text-amber-400">🎉 發現新版本 <span id="newVersionTag" class="mono">v1.0.28</span></h3>
       <button type="button" onclick="closeModal('updateAvailableModal')" class="w-8 h-8 rounded-full bg-slate-800 font-bold text-slate-300">✕</button>
     </div>
     <div class="bg-[#0d1424] rounded-2xl p-3 border border-slate-700/70 space-y-1.5 text-xs">
@@ -892,7 +892,7 @@
 
 <script>
   const APP_KEY = 'taximeter_dark_cockpit_v1';
-  const APP_VERSION = '1.0.27';
+  const APP_VERSION = '1.0.28';
   const UPDATE_MANIFEST_URL = 'https://gist.githubusercontent.com/kuokueifang-ship-it/6b92ed0073d93aa7cb1c58907482b7b8/raw/version.json';
   const SHARED_POIS_URL = 'https://gist.githubusercontent.com/kuokueifang-ship-it/6b92ed0073d93aa7cb1c58907482b7b8/raw/shared_pois.json';
   const SHARED_POIS_CACHE_KEY = 'taximeter_shared_pois_cache_v1';
@@ -977,6 +977,8 @@
   let tollRouteConfirmStreak = 0;
   let freewayConfirmStreak = 0;
   let nonFreewayStreak = 0;
+  let lastFreewayEvidenceTs = 0; // 最近一次確認國道主線圖資時間
+  let lastTollRouteEvidenceTs = 0; // 最近一次確認可計 eTag 國道路段時間
   let pendingInterruptedMeter = null;
   let audioCtx = null;
   let keepAliveAudioEl = null;
@@ -2122,6 +2124,7 @@
   function getTollFreewayRouteId(rawRoadInfo) {
     const t = String(rawRoadInfo || '').replace(/[\s　]/g, '').toUpperCase();
     if (!t) return null;
+    if (/台北聯絡道|臺北聯絡道/.test(t)) return '3A';
     if (/(國道|國)3(?:號)?(?:甲(?:線)?|A(?:線)?)|(?:^|[^A-Z0-9])3A(?:[^A-Z0-9]|$)/.test(t)) return '3A';
     if (/(國道|國)1(?:號)?(?![0-9A-Z甲])/i.test(t) || /中山高速公路/.test(t)) return '1';
     if (/(國道|國)3(?:號)?(?![0-9A-Z甲])/i.test(t) || /福爾摩沙高速公路/.test(t)) return '3';
@@ -2136,8 +2139,8 @@
     try {
       const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1&accept-language=zh-TW`);
       if (!res.ok) {
-        currentTollRouteEligible = false;
         tollRouteConfirmStreak = 0;
+        if (lastTollRouteEvidenceTs && now - lastTollRouteEvidenceTs >= 15000) currentTollRouteEligible = false;
         return;
       }
       const data = await res.json();
@@ -2154,37 +2157,39 @@
       const tollRouteId = getTollFreewayRouteId(roadStr);
       if (tollRouteId) {
         tollRouteConfirmStreak++;
-        if (tollRouteConfirmStreak >= 2) currentTollRouteEligible = true;
+        if (tollRouteConfirmStreak >= 2) { currentTollRouteEligible = true; lastTollRouteEvidenceTs = now; }
       } else {
         // 沒有明確命中 1／3／5／3甲就立即停止累計，避免 2／4／6／8 或不明道路被收費。
         tollRouteConfirmStreak = 0;
-        currentTollRouteEligible = false;
+        if (lastTollRouteEvidenceTs && now - lastTollRouteEvidenceTs >= 15000) currentTollRouteEligible = false;
       }
-      const isHwyKeyword = /(國道[一二三四五六八十1234568]+(號)?|國[一二三五1235](?![0-9])|中山高速公路|福爾摩沙高速公路|蔣渭水高速公路|五楊高架|汐五高架|Freeway)/i.test(roadStr);
+      const isLinkRoad3A = /台北聯絡道|臺北聯絡道/.test(roadStr);
+      const isHwyKeyword = isLinkRoad3A || /(國道[一二三四五六八十1234568]+(號)?|國[一二三五1235](?![0-9])|中山高速公路|福爾摩沙高速公路|蔣渭水高速公路|五楊高架|汐五高架|Freeway)/i.test(roadStr);
       const isLocalElevated = /(市民大道|建國高架|新生高架|環河快速|水源快速|台61|台62|台64|台65|台66|台68|台72|台74|台76|台78|台82|台84|台86|台88)/i.test(roadStr);
 
-      // 國道名稱連續確認兩次即可進入，不再用前一筆 GPS 的車速作為門檻，
-      // 避免南下或塞車時因車速未達 45 km/h 而漏判。
+      // 入口採連續兩次明確國道證據才切入；台北聯絡道視為國道 3 甲別名。
       if (isHwyKeyword && !isLocalElevated) {
         freewayConfirmStreak++;
         nonFreewayStreak = 0;
         if (freewayConfirmStreak >= 2) {
           isOnTollFreeway135 = true;
+          lastFreewayEvidenceTs = now;
         }
       } else {
         freewayConfirmStreak = 0;
         nonFreewayStreak++;
-        // 反向採三次連續非國道結果才離開國道模式。
-        // 不因單次定位到平面道路、匝道旁道路或國道塞車低速而立即切換。
-        if (nonFreewayStreak >= 3) {
+        // 反向採 45 秒證據逾時保護，避免隧道、橋梁或短暫圖資缺漏立刻退出。
+        // 注意：這是保護時間，不等同精確辨識出口匝道/主線邊界。
+        if (isOnTollFreeway135 && lastFreewayEvidenceTs && now - lastFreewayEvidenceTs >= 45000) {
           isOnTollFreeway135 = false;
+          lastFreewayEvidenceTs = 0;
         }
       }
       syncAutoRoadStateNow();
     } catch (e) {
       // 反向圖資失敗時採保守策略：暫停 eTag 累計，避免沿用過期道路判斷。
-      currentTollRouteEligible = false;
       tollRouteConfirmStreak = 0;
+      if (lastTollRouteEvidenceTs && now - lastTollRouteEvidenceTs >= 15000) currentTollRouteEligible = false;
     }
   }
 
@@ -4226,7 +4231,7 @@
     return 0;
   }
 
-  const GITHUB_APK_DIRECT_URL = 'https://github.com/kuokueifang-ship-it/taximeter-apk/releases/download/v1.0.27/taximeter.apk';
+  const GITHUB_APK_DIRECT_URL = 'https://github.com/kuokueifang-ship-it/taximeter-apk/releases/download/v1.0.28/taximeter.apk';
 
   function isDirectApkUrl(url) {
     return typeof url === 'string' && /\.apk(\?|#|$)/i.test(url.trim());
